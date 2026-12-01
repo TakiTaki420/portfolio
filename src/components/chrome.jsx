@@ -1,0 +1,442 @@
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { gsap, reduced, finePointer, lockScroll, useSite, scrollTo } from "../lib/motion.js";
+import { PROFILE } from "../content.js";
+import { Arrow, Magnetic, Split } from "./ui.jsx";
+
+export const WORLDS = {
+  home: { label: "Home", title: "Taki", accent: "oklch(0.84 0.15 78)" },
+  reel: { label: "The Reel", title: "The Reel", accent: "oklch(0.64 0.23 27)" },
+  tribhuj: { label: "Tribhuj", title: "Tribhuj", accent: "oklch(0.76 0.15 160)" },
+};
+
+/* ============================================================
+   CURSOR: dot + trailing ring that grows and labels targets
+   ============================================================ */
+export function Cursor() {
+  const dot = useRef(null);
+  const ring = useRef(null);
+  const label = useRef(null);
+  useEffect(() => {
+    if (!finePointer) return;
+    document.documentElement.classList.add("has-cursor");
+    gsap.set([dot.current, ring.current], { xPercent: -50, yPercent: -50 });
+    const xd = gsap.quickTo(dot.current, "x", { duration: 0.08 });
+    const yd = gsap.quickTo(dot.current, "y", { duration: 0.08 });
+    const xr = gsap.quickTo(ring.current, "x", { duration: 0.5, ease: "power3" });
+    const yr = gsap.quickTo(ring.current, "y", { duration: 0.5, ease: "power3" });
+    const names = { play: "Play", view: "View", enter: "Enter", drag: "Scroll", soon: "Soon", open: "Open" };
+    const move = (e) => {
+      xd(e.clientX);
+      yd(e.clientY);
+      xr(e.clientX);
+      yr(e.clientY);
+    };
+    const over = (e) => {
+      const t = e.target.closest("[data-cursor], a, button");
+      const kind = t ? t.dataset.cursor || "link" : "";
+      ring.current.dataset.state = kind;
+      label.current.textContent = names[kind] || "";
+    };
+    const down = () => ring.current.classList.add("is-down");
+    const up = () => ring.current.classList.remove("is-down");
+    const leave = () => gsap.to([dot.current, ring.current], { opacity: 0, duration: 0.2 });
+    const enter = () => gsap.to([dot.current, ring.current], { opacity: 1, duration: 0.2 });
+    window.addEventListener("pointermove", move);
+    document.addEventListener("pointerover", over);
+    window.addEventListener("pointerdown", down);
+    window.addEventListener("pointerup", up);
+    document.documentElement.addEventListener("pointerleave", leave);
+    document.documentElement.addEventListener("pointerenter", enter);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerover", over);
+      window.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointerup", up);
+      document.documentElement.removeEventListener("pointerleave", leave);
+      document.documentElement.removeEventListener("pointerenter", enter);
+      document.documentElement.classList.remove("has-cursor");
+    };
+  }, []);
+  if (!finePointer) return null;
+  return (
+    <>
+      <div className="cursor-ring" ref={ring} aria-hidden="true">
+        <span ref={label} className="cursor-ring__label" />
+      </div>
+      <div className="cursor-dot" ref={dot} aria-hidden="true" />
+    </>
+  );
+}
+
+/* ============================================================
+   PRELOADER: counts to 100, then lifts like a curtain
+   ============================================================ */
+export function Preloader({ onDone }) {
+  const root = useRef(null);
+  const num = useRef(null);
+  useEffect(() => {
+    if (reduced) {
+      onDone();
+      return;
+    }
+    lockScroll(true);
+    const obj = { v: 0 };
+    const tl = gsap.timeline({
+      onComplete: () => {
+        lockScroll(false);
+        onDone();
+      },
+    });
+    tl.from(".pre__name .split__c", { yPercent: 120, duration: 1, ease: "expo.out", stagger: 0.03 }, 0)
+      .to(obj, { v: 100, duration: 1.6, ease: "power2.inOut", onUpdate: () => (num.current.textContent = Math.round(obj.v)) }, 0)
+      .to(".pre__bar i", { scaleX: 1, duration: 1.6, ease: "power2.inOut" }, 0)
+      .to(".pre__name .split__c", { yPercent: -120, duration: 0.6, ease: "expo.in", stagger: 0.015 }, 1.65)
+      .to(".pre__count, .pre__bar, .pre__meta", { opacity: 0, duration: 0.3 }, 1.65)
+      .to(root.current, { clipPath: "inset(0 0 100% 0)", duration: 1.1, ease: "expo.inOut" }, 1.95)
+      .set(root.current, { display: "none" });
+    return () => tl.kill();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  if (reduced) return null;
+  return (
+    <div className="pre" ref={root} aria-hidden="true">
+      <div className="pre__meta mono">
+        <span>Portfolio</span>
+        <span>{PROFILE.location}</span>
+      </div>
+      <div className="pre__name">
+        {[..."TAKI"].map((c, i) => (
+          <span className="split__w" key={i}>
+            <span className="split__c">{c}</span>
+          </span>
+        ))}
+        <span className="split__w">
+          <span className="split__c pre__dot">.</span>
+        </span>
+      </div>
+      <div className="pre__foot">
+        <div className="pre__bar">
+          <i />
+        </div>
+        <span className="pre__count mono">
+          <span ref={num}>0</span>%
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE TRANSITION: two-layer wipe with the destination's name
+   ============================================================ */
+export const Transition = forwardRef(function Transition(_, ref) {
+  const root = useRef(null);
+  const a = useRef(null);
+  const b = useRef(null);
+  const [label, setLabel] = useState("");
+  useImperativeHandle(ref, () => ({
+    run(world, swap) {
+      return new Promise((resolve) => {
+        const w = WORLDS[world];
+        setLabel(w.title);
+        root.current.style.setProperty("--t-accent", w.accent);
+        if (reduced) {
+          swap();
+          resolve();
+          return;
+        }
+        lockScroll(true);
+        const tl = gsap.timeline({
+          onComplete: () => {
+            lockScroll(false);
+            gsap.set(root.current, { visibility: "hidden" });
+            resolve();
+          },
+        });
+        tl.set(root.current, { visibility: "visible" })
+          .fromTo(a.current, { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.7, ease: "expo.inOut" }, 0)
+          .fromTo(b.current, { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.7, ease: "expo.inOut" }, 0.12)
+          .fromTo(
+            ".tr__label .split__c",
+            { yPercent: 120 },
+            { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: 0.03 },
+            0.5
+          )
+          .add(() => swap(), 0.85)
+          .to(".tr__label .split__c", { yPercent: -120, duration: 0.5, ease: "expo.in", stagger: 0.02 }, 1.25)
+          .to(b.current, { clipPath: "inset(0 0 100% 0)", duration: 0.8, ease: "expo.inOut" }, 1.55)
+          .to(a.current, { clipPath: "inset(0 0 100% 0)", duration: 0.8, ease: "expo.inOut" }, 1.65);
+      });
+    },
+  }));
+  return (
+    <div className="tr" ref={root} aria-hidden="true">
+      <div className="tr__a" ref={a} />
+      <div className="tr__b" ref={b}>
+        <div className="tr__label">
+          {[...label].map((c, i) => (
+            <span className="split__w" key={label + i}>
+              <span className="split__c">{c === " " ? " " : c}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+});
+
+/* ============================================================
+   WEBGL BACKGROUND: domain-warped noise that follows the pointer
+   ============================================================ */
+const FRAG = `
+precision mediump float;
+uniform vec2 r; uniform float t; uniform vec2 m; uniform vec3 c1; uniform vec3 c2; uniform float fade;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+void main(){
+ vec2 uv=gl_FragCoord.xy/r; float ar=r.x/r.y;
+ vec2 p=uv*vec2(ar,1.)*1.8;
+ vec2 d=(uv-m)*vec2(ar,1.); float md=exp(-dot(d,d)*5.);
+ vec2 q=vec2(fbm(p+t*.04),fbm(p+vec2(5.2,1.3)-t*.035));
+ vec2 rr=vec2(fbm(p+3.*q+vec2(1.7,9.2)+t*.05+md*.8),fbm(p+3.*q+vec2(8.3,2.8)-t*.04));
+ float f=fbm(p+3.5*rr);
+ vec3 col=vec3(.03,.03,.04);
+ col=mix(col,c2,clamp(f*f*1.6,0.,1.)*.55);
+ col=mix(col,c1,clamp(pow(length(rr)*.9,3.)*.75+md*.18,0.,1.));
+ float v=1.-smoothstep(.2,1.05,length((uv-vec2(.5,.45))*vec2(ar*.75,1.)));
+ col*=.35+.65*v;
+ col*=fade;
+ gl_FragColor=vec4(col,1.);
+}`;
+const VERT = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+
+function hexOrOklchToRgb(cssColor) {
+  const c = document.createElement("canvas").getContext("2d");
+  c.fillStyle = cssColor;
+  c.fillRect(0, 0, 1, 1);
+  const d = c.getImageData(0, 0, 1, 1).data;
+  return [d[0] / 255, d[1] / 255, d[2] / 255];
+}
+
+export function ShaderBg({ c1 = "oklch(0.84 0.15 78)", c2 = "oklch(0.35 0.12 300)", className = "" }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    const gl = canvas.getContext("webgl", { antialias: false, alpha: false, preserveDrawingBuffer: true });
+    if (!gl) return;
+    const sh = (type, src) => {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "p");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const U = (n) => gl.getUniformLocation(prog, n);
+    const uR = U("r"), uT = U("t"), uM = U("m"), uC1 = U("c1"), uC2 = U("c2"), uF = U("fade");
+    gl.uniform3fv(uC1, hexOrOklchToRgb(c1));
+    gl.uniform3fv(uC2, hexOrOklchToRgb(c2));
+
+    const mouse = { x: 0.7, y: 0.6, tx: 0.7, ty: 0.6 };
+    const scale = 0.5;
+    const resize = () => {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      canvas.width = Math.max(1, Math.floor(w * scale));
+      canvas.height = Math.max(1, Math.floor(h * scale));
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(uR, canvas.width, canvas.height);
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+    const onMove = (e) => {
+      const r = canvas.getBoundingClientRect();
+      mouse.tx = (e.clientX - r.left) / r.width;
+      mouse.ty = 1 - (e.clientY - r.top) / r.height;
+    };
+    window.addEventListener("pointermove", onMove);
+
+    let visible = true, raf = 0, start = performance.now(), fade = 0;
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) raf = requestAnimationFrame(frame);
+    });
+    io.observe(canvas);
+    function frame(now) {
+      raf = 0;
+      mouse.x += (mouse.tx - mouse.x) * 0.04;
+      mouse.y += (mouse.ty - mouse.y) * 0.04;
+      fade = Math.min(1, fade + 0.02);
+      gl.uniform1f(uT, reduced ? 10 : (now - start) / 1000);
+      gl.uniform2f(uM, mouse.x, mouse.y);
+      gl.uniform1f(uF, reduced ? 1 : fade);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (visible && !reduced) raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      ro.disconnect();
+      window.removeEventListener("pointermove", onMove);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    };
+  }, [c1, c2]);
+  return <canvas ref={ref} className={`shader ${className}`} aria-hidden="true" />;
+}
+
+/* ============================================================
+   NAV + full-screen menu
+   ============================================================ */
+export function Nav() {
+  const { go, route } = useSite();
+  const [open, setOpen] = useState(false);
+  const menu = useRef(null);
+  const tl = useRef(null);
+
+  useEffect(() => {
+    tl.current = gsap
+      .timeline({ paused: true })
+      .set(menu.current, { visibility: "visible" })
+      .fromTo(menu.current, { clipPath: "circle(0% at calc(100% - 44px) 34px)" }, { clipPath: "circle(150% at calc(100% - 44px) 34px)", duration: 0.9, ease: "expo.inOut" })
+      .from(".menu__link .split__c", { yPercent: 120, duration: 0.8, ease: "expo.out", stagger: 0.012 }, 0.35)
+      .from(".menu__foot", { opacity: 0, y: 20, duration: 0.6, ease: "expo.out" }, 0.6);
+  }, []);
+  useEffect(() => {
+    if (!tl.current) return;
+    if (open) {
+      lockScroll(true);
+      tl.current.timeScale(1).play();
+    } else {
+      tl.current.timeScale(1.6).reverse();
+      lockScroll(false);
+    }
+  }, [open]);
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const nav = (to, section) => (e) => {
+    e.preventDefault();
+    setOpen(false);
+    setTimeout(() => go(to, section), open ? 450 : 0);
+  };
+
+  const items = [
+    { to: "home", label: "Home" },
+    { to: "reel", label: "The Reel" },
+    { to: "tribhuj", label: "Tribhuj" },
+    { to: "home", section: "projects", label: "Projects" },
+    { to: "home", section: "contact", label: "Contact" },
+  ];
+
+  return (
+    <>
+      <header className="nav">
+        <a href="#" className="nav__logo" onClick={nav("home")} aria-label="Taki, home">
+          taki<span>.</span>
+        </a>
+        <nav className="nav__links" aria-label="Main">
+          {items.slice(1, 4).map((it) => (
+            <a
+              key={it.label}
+              href={`#${it.to === "home" ? "" : it.to}`}
+              onClick={nav(it.to, it.section)}
+              className={route === it.to && !it.section ? "is-current" : ""}
+            >
+              {it.label}
+            </a>
+          ))}
+        </nav>
+        <Magnetic strength={0.25}>
+          <button className={`nav__burger ${open ? "is-open" : ""}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="menu" aria-label={open ? "Close menu" : "Open menu"}>
+            <span />
+            <span />
+          </button>
+        </Magnetic>
+      </header>
+
+      <div className="menu" id="menu" ref={menu} aria-hidden={!open} inert={!open ? "" : undefined}>
+        <nav className="menu__list" aria-label="Menu">
+          {items.map((it, i) => (
+            <a key={it.label} href={`#${it.to === "home" ? "" : it.to}`} onClick={nav(it.to, it.section)} className="menu__link">
+              <Split text={it.label} />
+            </a>
+          ))}
+        </nav>
+        <div className="menu__foot mono">
+          <span>{PROFILE.name}</span>
+          <span>{PROFILE.location}</span>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ============================================================
+   FOOTER with live Dhaka clock
+   ============================================================ */
+export function Footer() {
+  const [time, setTime] = useState("");
+  useEffect(() => {
+    const fmt = () =>
+      setTime(
+        new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date())
+      );
+    fmt();
+    const id = setInterval(fmt, 1000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <footer className="footer">
+      <div className="footer__row mono">
+        <span>© {new Date().getFullYear()} {PROFILE.name}</span>
+        <span>
+          Dhaka <span className="footer__time">{time}</span>
+        </span>
+        <button className="footer__top" onClick={() => scrollTo(0, { duration: 2 })}>
+          Back to top <Arrow dir="up" size={14} />
+        </button>
+      </div>
+    </footer>
+  );
+}
+
+/* ============================================================
+   NEXT WORLD: giant link at the end of a page
+   ============================================================ */
+export function NextWorld({ to, kicker, line }) {
+  const { go } = useSite();
+  const w = WORLDS[to];
+  return (
+    <a
+      href={`#${to === "home" ? "" : to}`}
+      className={`next next--${to}`}
+      data-cursor="enter"
+      onClick={(e) => {
+        e.preventDefault();
+        go(to);
+      }}
+    >
+      <span className="mono next__kicker">{kicker}</span>
+      <span className="next__title">
+        {w.title}
+        <Arrow size={56} />
+      </span>
+      <span className="next__line">{line}</span>
+    </a>
+  );
+}
