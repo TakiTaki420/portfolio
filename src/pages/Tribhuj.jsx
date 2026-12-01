@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, reduced, finePointer, useSite } from "../lib/motion.js";
-import { TRIBHUJ, METHOD, PAPERS, FUNNEL, PROJECTS, TRIBHUJ_BUILT, TRIBHUJ_LESSON, AD_CAMPAIGN } from "../content.js";
+import { TRIBHUJ, METHOD, PAPERS, PROJECTS, TRIBHUJ_BUILT, TRIBHUJ_LESSON } from "../content.js";
+import { StandingStart, Playbook, MediaWall } from "./TribhujMarketing.jsx";
+import { AdCampaign } from "./Home.jsx";
 import { Arrow, Split, Magnetic, Counter, Poster, ScrollFill, Status, ExtLink, useReveal } from "../components/ui.jsx";
 import { ShaderBg, NextWorld, ProjectsLink } from "../components/chrome.jsx";
 
@@ -246,72 +248,6 @@ function Numbers() {
   );
 }
 
-/* ---------------- FUNNEL: how students found it ---------------- */
-function Funnel() {
-  const ref = useRef(null);
-  const [on, setOn] = useState(reduced ? FUNNEL.length : 0);
-  useLayoutEffect(() => {
-    if (reduced) return;
-    let last = -1;
-    const st = ScrollTrigger.create({
-      trigger: ref.current,
-      start: "top 70%",
-      end: "bottom 50%",
-      scrub: true,
-      onUpdate: (self) => {
-        ref.current.style.setProperty("--p", self.progress.toFixed(3));
-        const n = Math.floor(self.progress * (FUNNEL.length - 1) + 0.15) + 1;
-        if (n !== last) {
-          last = n;
-          setOn(n);
-        }
-      },
-    });
-    return () => st.kill();
-  }, []);
-  return (
-    <section className="funnel" ref={ref} style={{ "--p": reduced ? 1 : 0 }}>
-      <div className="funnel__head">
-        <h2 className="h2" data-split-reveal>
-          <Split text="Filling the room." />
-        </h2>
-        <p className="lede" data-reveal>
-          I built the brand and the funnel myself: the content, the offers, the copy, the lead forms and the Meta ad targeting.
-        </p>
-      </div>
-      <ol className="funnel__steps">
-        <span className="funnel__line" aria-hidden="true">
-          <i />
-        </span>
-        {FUNNEL.map((f, i) => (
-          <li key={f.step} className={`funnel__step ${i < on ? "is-on" : ""}`}>
-            <span className="funnel__node" aria-hidden="true" />
-            <h3>{f.step}</h3>
-            <p>{f.body}</p>
-          </li>
-        ))}
-      </ol>
-      <div className="funnel__ad" data-reveal>
-        <span className="mono">Meta ads for the IBA masterclasses</span>
-        <p>
-          <b>
-            {AD_CAMPAIGN.currency}
-            {AD_CAMPAIGN.spend}
-            {AD_CAMPAIGN.unit}
-          </b>{" "}
-          spent,{" "}
-          <b className="accent">
-            {AD_CAMPAIGN.currency}
-            {AD_CAMPAIGN.revenue}
-            {AD_CAMPAIGN.unit}
-          </b>{" "}
-          back in enrolments.
-        </p>
-      </div>
-    </section>
-  );
-}
-
 /* ---------------- BUILT FOR TRIBHUJ: tilt cards ---------------- */
 function TiltCard({ p }) {
   const ref = useRef(null);
@@ -393,8 +329,13 @@ export default function Tribhuj() {
       <TriHero />
       <Method />
       <Papers />
+      <StandingStart />
+      <Playbook />
       <Numbers />
-      <Funnel />
+      <section className="tad">
+        <AdCampaign />
+      </section>
+      <MediaWall />
       <Built />
       <section className="statement">
         <span className="mono statement__kicker" data-reveal>

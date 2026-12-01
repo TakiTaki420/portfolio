@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, reduced, lockScroll, scrollTo, useSite } from "../lib/motion.js";
-import { LINKS, AS_OF, VIDEOS, YT_STATS, YT_WORKFLOW, YT_LESSON } from "../content.js";
+import { LINKS, AS_OF, VIDEOS, YT_STATS, YT_WORKFLOW, YT_LESSON, THUMBNAILS } from "../content.js";
 import { Arrow, Split, Magnetic, Counter, Poster, ScrollFill, ExtLink, useReveal } from "../components/ui.jsx";
-import { ShaderBg, NextWorld, ProjectsLink } from "../components/chrome.jsx";
+import { ShaderBg, NextWorld, ProjectsLink, Lightbox } from "../components/chrome.jsx";
 
 const thumb = (id) => (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : "");
 const pad = (n) => String(n).padStart(2, "0");
@@ -277,6 +277,61 @@ function Player({ index, onClose }) {
   );
 }
 
+/* ---------------- THUMBNAIL WALL: zooms out from one to all ---------------- */
+function ThumbWall() {
+  const ref = useRef(null);
+  const [open, setOpen] = useState(null);
+  const close = useCallback(() => setOpen(null), []);
+  const CENTER = 7;
+  useLayoutEffect(() => {
+    if (reduced) return;
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 760px)", () => {
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: ref.current, start: "top top", end: "+=170%", pin: true, scrub: 1 },
+      });
+      tl.fromTo(".twall__grid", { scale: 4.2 }, { scale: 1, ease: "power2.inOut", duration: 1 }, 0)
+        .fromTo(".twall__item:not(.is-center)", { opacity: 0.1 }, { opacity: 1, ease: "power1.in", duration: 0.8 }, 0.1)
+        .fromTo(".twall__copy", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.3 }, 0.7);
+    }, ref);
+    mm.add("(max-width: 759px)", () => {
+      gsap.utils.toArray(".twall__item", ref.current).forEach((t) =>
+        gsap.from(t, { y: 40, opacity: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: t, start: "top 94%", once: true } })
+      );
+    }, ref);
+    return () => mm.revert();
+  }, []);
+  const srcOf = (t, i) => t.src || thumb(t.youtube) || thumb(VIDEOS[i]?.id);
+  return (
+    <section className="twall" ref={ref}>
+      <div className="twall__copy">
+        <span className="mono twall__kicker">Packaging</span>
+        <h2 className="h2">Thumbnails I designed.</h2>
+        <p className="lede">The thumbnail decides whether anyone clicks. I designed every one of these myself.</p>
+      </div>
+      <div className="twall__stage">
+        <div className="twall__grid">
+          {THUMBNAILS.map((t, i) => {
+            const src = srcOf(t, i);
+            return (
+              <button
+                key={i}
+                className={`twall__item ${i === CENTER ? "is-center" : ""}`}
+                onClick={() => setOpen({ type: "image", src, title: t.title || `Thumbnail ${i + 1}` })}
+                data-cursor="view"
+                aria-label={t.title || `Thumbnail ${i + 1}`}
+              >
+                <Poster image={src} hue={10 + ((i * 29) % 60)} index={i + 1} label="Thumbnail to add" />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <Lightbox item={open} onClose={close} />
+    </section>
+  );
+}
+
 /* ---------------- NLE: workflow as an editing timeline ---------------- */
 function Workflow() {
   const ref = useRef(null);
@@ -370,6 +425,7 @@ export default function Reel() {
     <div ref={ref} className="page page--reel">
       <ReelHero />
       <Drum onOpen={setOpen} />
+      <ThumbWall />
       <Workflow />
       <section className="statement">
         <span className="mono statement__kicker" data-reveal>

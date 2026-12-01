@@ -158,6 +158,10 @@ export const VIDEOS = [
   { id: "", title: "Video title goes here" },
 ];
 
+/* YouTube thumbnails you designed. src = "images/thumbs/1.jpg", or leave "" and
+   add a youtube ID to use that video's own thumbnail. */
+export const THUMBNAILS = Array.from({ length: 15 }, () => ({ src: "", youtube: "", title: "" }));
+
 export const YT_WORKFLOW = [
   { track: "IDEA", title: "Find the angle", body: "Pick a concept the audience already cares about, then find the version of it nobody has made yet." },
   { track: "SCRIPT", title: "Write the hook", body: "Plan the first few seconds before anything else. That's where viewers decide to stay." },
@@ -211,11 +215,64 @@ export const PAPERS = [
   { subject: "Writing", image: "" },
 ];
 
+/* ---- The marketing story: winning students against established seniors ---- */
+export const COMPETITION = {
+  title: "Starting from zero, against a head start.",
+  intro:
+    "When I started Tribhuj, the seniors running IBA prep already had last year's students behind them. I had a fresh rank and an empty room.",
+  edge:
+    "They had the head start. I had the most recent result: I'd just sat the same exam and ranked 8th.",
+  seniorsLabel: "Established senior batches",
+  tribhujLabel: "Tribhuj",
+};
+
+/* The funnel, top to bottom. Edit freely: this is your story. */
 export const FUNNEL = [
-  { step: "Content", body: "Social posts and student communities" },
-  { step: "Lead form", body: "Masterclass offers and sign-up forms" },
-  { step: "Free class", body: "Introductory sessions to try it first" },
-  { step: "Enrolment", body: "Direct outreach and follow-up" },
+  {
+    stage: "Attention",
+    title: "Content and community",
+    body: "Built the Tribhuj Facebook page and Instagram from nothing to 1.2K and 500 followers, and showed up in the student communities where IBA candidates were already talking.",
+    stat: "1.2K + 500 followers",
+  },
+  {
+    stage: "Reach",
+    title: "Meta ads",
+    body: "Ran Meta ads for the IBA English and Writing masterclasses and targeted them at admission candidates, so Tribhuj reached students who had never heard of it.",
+    stat: "৳11K spent, ৳75K back",
+  },
+  {
+    stage: "Capture",
+    title: "Lead forms",
+    body: "Every ad and post pointed to a lead form. Interest turned into a contact I could follow up with, not a like that disappeared.",
+    stat: "Every click, a contact",
+  },
+  {
+    stage: "Trial",
+    title: "Free classes and masterclasses",
+    body: "Free introductory sessions and focused masterclasses let students try my teaching before committing to a full batch. Low risk for them, proof for me.",
+    stat: "Try before you join",
+  },
+  {
+    stage: "Enrolment",
+    title: "Personal follow-up",
+    body: "I followed up with students directly through Messenger and email, answered their questions myself, and brought them into the batch.",
+    stat: "300+ students mentored",
+  },
+];
+
+/* Tribhuj videos and design work.
+   type: "video" | "design". For videos use youtube (video ID) or src (e.g. "videos/promo.mp4").
+   For designs use src (e.g. "images/tribhuj/post-1.jpg"). ratio is the shape of the tile. */
+export const TRIBHUJ_MEDIA = [
+  { type: "video", title: "Promo video", youtube: "", src: "", ratio: "16 / 9" },
+  { type: "design", title: "Masterclass poster", src: "", ratio: "4 / 5" },
+  { type: "design", title: "Social post", src: "", ratio: "1 / 1" },
+  { type: "design", title: "Ad creative", src: "", ratio: "4 / 5" },
+  { type: "video", title: "Class video", youtube: "", src: "", ratio: "9 / 16" },
+  { type: "design", title: "Batch announcement", src: "", ratio: "1 / 1" },
+  { type: "video", title: "Masterclass ad", youtube: "", src: "", ratio: "16 / 9" },
+  { type: "design", title: "Vocab post", src: "", ratio: "4 / 5" },
+  { type: "design", title: "Result post", src: "", ratio: "1 / 1" },
 ];
 
 /* Meta ad campaign for the IBA masterclasses (amounts in Bangladeshi taka). */

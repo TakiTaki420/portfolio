@@ -466,3 +466,49 @@ export function NextWorld({ to, kicker, line }) {
     </a>
   );
 }
+
+/* ============================================================
+   LIGHTBOX: full-screen view for an image or a video
+   item: { type: "image" | "video", src, youtube, title, ratio }
+   ============================================================ */
+export function Lightbox({ item, onClose }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!item) return;
+    lockScroll(true);
+    const el = ref.current;
+    gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    gsap.fromTo(el.querySelector(".player__box"), { scale: 0.92, y: 30 }, { scale: 1, y: 0, duration: 0.7, ease: "expo.out" });
+    el.querySelector(".player__close").focus();
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      lockScroll(false);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [item, onClose]);
+  if (!item) return null;
+  const empty = !item.src && !item.youtube;
+  const isVideo = item.type === "video";
+  return (
+    <div className="player" ref={ref} role="dialog" aria-modal="true" aria-label={item.title} onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className={`player__box ${!isVideo && !empty ? "player__box--img" : ""}`} style={isVideo && item.ratio ? { aspectRatio: item.ratio, width: item.ratio === "9 / 16" ? "min(420px, 100%)" : undefined } : undefined}>
+        {empty ? (
+          <div className="player__empty">
+            <span className="mono">{item.title}</span>
+            <p>This slot is waiting for your file. Add it in content.js and it will open right here.</p>
+          </div>
+        ) : isVideo && item.youtube ? (
+          <iframe src={`https://www.youtube-nocookie.com/embed/${item.youtube}?autoplay=1`} title={item.title} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+        ) : isVideo ? (
+          <video src={item.src} controls autoPlay playsInline />
+        ) : (
+          <img src={item.src} alt={item.title} />
+        )}
+      </div>
+      <button className="player__close" onClick={onClose}>
+        Close <span aria-hidden="true">✕</span>
+      </button>
+    </div>
+  );
+}
