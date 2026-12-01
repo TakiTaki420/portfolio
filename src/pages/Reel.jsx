@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { gsap, ScrollTrigger, reduced, lockScroll, scrollTo, useSite } from "../lib/motion.js";
 import { LINKS, AS_OF, VIDEOS, YT_STATS, YT_WORKFLOW, YT_LESSON } from "../content.js";
 import { Arrow, Split, Magnetic, Counter, Poster, ScrollFill, ExtLink, useReveal } from "../components/ui.jsx";
-import { ShaderBg, NextWorld } from "../components/chrome.jsx";
+import { ShaderBg, NextWorld, ProjectsLink } from "../components/chrome.jsx";
 
 const thumb = (id) => (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : "");
 const pad = (n) => String(n).padStart(2, "0");
@@ -385,6 +385,7 @@ export default function Reel() {
         </div>
       </section>
       <NextWorld to="tribhuj" kicker="Next world" line="The admission-prep programme I built after cracking IBA." />
+      <ProjectsLink />
       <Player index={open} onClose={close} />
     </div>
   );

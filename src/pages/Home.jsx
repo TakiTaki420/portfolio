@@ -13,6 +13,7 @@ import {
   VIDEOS,
   YT_STATS,
   TRIBHUJ,
+  AD_CAMPAIGN,
 } from "../content.js";
 import { Arrow, Split, Magnetic, Counter, Poster, ScrollFill, Status, ExtLink, useReveal } from "../components/ui.jsx";
 import { ShaderBg } from "../components/chrome.jsx";
@@ -66,8 +67,8 @@ function Hero() {
         <div className="hero__rule" />
         <div className="hero__bottom">
           <p className="hero__lede" data-hero>
-            I'm {PROFILE.name}, a BBA student at IBA, University of Dhaka. I grew a YouTube channel to 51K subscribers, I run
-            Tribhuj, and I build apps for students.
+            I'm {PROFILE.name}, a BBA student at IBA, University of Dhaka. I've mentored 300+ students through
+            Tribhuj, made YouTube videos with 16M+ views, and I build apps for students.
           </p>
           <div className="hero__actions" data-hero>
             <Magnetic>
@@ -314,9 +315,10 @@ function Worlds() {
             </h3>
             <p className="portal__line">The gaming channel I started at 15. Scripted, edited and packaged by me.</p>
             <div className="portal__stats">
-              {YT_STATS.slice(0, 2).map((s) => (
+              {YT_STATS.filter((s) => s.label !== "subscribers").map((s) => (
                 <span key={s.label}>
                   <b>
+                    {s.prefix}
                     {s.value}
                     {s.suffix}
                   </b>{" "}
@@ -345,6 +347,9 @@ function Worlds() {
             <p className="portal__line">{TRIBHUJ.intro}</p>
             <div className="portal__stats">
               <span>
+                <b>300+</b> students mentored
+              </span>
+              <span>
                 <b>{TRIBHUJ.status}</b> {TRIBHUJ.next.toLowerCase()}
               </span>
             </div>
@@ -355,6 +360,65 @@ function Worlds() {
         </div>
       </a>
     </section>
+  );
+}
+
+/* ---------------- META AD CAMPAIGN ---------------- */
+export function AdCampaign() {
+  const ref = useRef(null);
+  const a = AD_CAMPAIGN;
+  const roas = a.revenue / a.spend;
+  useLayoutEffect(() => {
+    if (reduced) return;
+    const ctx = gsap.context(() => {
+      gsap.from(".ad__bar i", {
+        scaleX: 0,
+        duration: 1.8,
+        ease: "expo.inOut",
+        stagger: 0.25,
+        scrollTrigger: { trigger: ref.current, start: "top 75%", once: true },
+      });
+    }, ref);
+    return () => ctx.revert();
+  }, []);
+  return (
+    <article className="ad" ref={ref} data-reveal>
+      <div className="ad__copy">
+        <span className="mono ad__kicker">{a.kicker}</span>
+        <h3 className="ad__title">{a.title}</h3>
+        <p>{a.line}</p>
+      </div>
+      <div className="ad__figures">
+        <div className="ad__roas">
+          <Counter value={Math.floor(roas * 10) / 10} decimals={1} suffix="×" className="ad__roas-num" />
+          <span>return on ad spend</span>
+        </div>
+        <div className="ad__bars">
+          <div className="ad__row">
+            <span className="mono">Ad spend</span>
+            <span className="ad__bar ad__bar--spend" style={{ "--w": `${(a.spend / a.revenue) * 100}%` }}>
+              <i />
+            </span>
+            <span className="ad__val">
+              {a.currency}
+              {a.spend}
+              {a.unit}
+            </span>
+          </div>
+          <div className="ad__row">
+            <span className="mono">Revenue</span>
+            <span className="ad__bar" style={{ "--w": "100%" }}>
+              <i />
+            </span>
+            <span className="ad__val ad__val--big">
+              {a.currency}
+              {a.revenue}
+              {a.unit}
+            </span>
+          </div>
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -404,6 +468,7 @@ function Projects() {
           Apps and websites I designed and built with AI tools. I'm not a software engineer. I just keep going until the thing works.
         </p>
       </div>
+      <AdCampaign />
       <ul className="plist" ref={list}>
         {PROJECTS.map((p, i) => {
           const Inner = (

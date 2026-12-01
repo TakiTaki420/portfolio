@@ -31,8 +31,8 @@ export const AS_OF = {
 /* ---------------- HOME ---------------- */
 
 export const HERO_STATS = [
-  { value: 51, suffix: "K", label: "YouTube subscribers", note: `as of ${AS_OF.youtube}` },
-  { value: 16, suffix: "M+", label: "Video views", note: `as of ${AS_OF.youtube}` },
+  { value: 300, suffix: "+", label: "Students mentored", note: "Through Tribhuj" },
+  { value: 16, suffix: "M+", label: "YouTube video views", note: `as of ${AS_OF.youtube}` },
   { value: 8, prefix: "#", label: "IBA BBA admission rank", note: "University of Dhaka" },
 ];
 
@@ -176,10 +176,11 @@ export const TRIBHUJ = {
   intro:
     "An IBA BBA admission-preparation programme. I started it after ranking 8th in the admission test, and I run all of it: teaching, material, mocks and marketing.",
   stats: [
-    { value: 26, label: "students in my teaching batch" },
-    { value: 23, label: "students in the mock programme" },
+    { value: 300, suffix: "+", label: "students mentored" },
+    { value: 1.2, decimals: 1, suffix: "K", label: "Facebook page followers" },
+    { value: 500, label: "Instagram followers" },
   ],
-  statsNote: "Snapshot from the last batch.",
+  statsNote: `As of ${AS_OF.now}. Grown from zero, organically and with ads.`,
   instagram: "https://www.instagram.com/tribhujedu/",
 };
 
@@ -216,6 +217,18 @@ export const FUNNEL = [
   { step: "Free class", body: "Introductory sessions to try it first" },
   { step: "Enrolment", body: "Direct outreach and follow-up" },
 ];
+
+/* Meta ad campaign for the IBA masterclasses (amounts in Bangladeshi taka). */
+export const AD_CAMPAIGN = {
+  kicker: "Ad campaign · Meta Ads",
+  title: "IBA Masterclass ads",
+  line:
+    "I ran the Meta ads for Tribhuj's IBA English and Writing masterclasses: the offer, the copy, the lead form and the audience targeting.",
+  currency: "৳",
+  spend: 11,
+  revenue: 75,
+  unit: "K",
+};
 
 export const TRIBHUJ_BUILT = ["Tribhuj website", "Tribhuj Vocab", "Writing Simulator"];
 

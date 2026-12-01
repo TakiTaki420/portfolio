@@ -416,6 +416,32 @@ export function Footer() {
 }
 
 /* ============================================================
+   PROJECTS LINK: from any page back to the projects list
+   ============================================================ */
+export function ProjectsLink({ inline = false }) {
+  const { go } = useSite();
+  const onClick = (e) => {
+    e.preventDefault();
+    go("home", "projects");
+  };
+  if (inline)
+    return (
+      <a href="#projects" className="pill" onClick={onClick} data-cursor="enter">
+        See all projects <Arrow />
+      </a>
+    );
+  return (
+    <a href="#projects" className="also" onClick={onClick} data-cursor="enter">
+      <span className="mono also__kicker">Or</span>
+      <span className="also__title">See everything I've built</span>
+      <span className="also__go">
+        Projects <Arrow size={20} />
+      </span>
+    </a>
+  );
+}
+
+/* ============================================================
    NEXT WORLD: giant link at the end of a page
    ============================================================ */
 export function NextWorld({ to, kicker, line }) {

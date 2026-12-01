@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, reduced, finePointer, useSite } from "../lib/motion.js";
-import { TRIBHUJ, METHOD, PAPERS, FUNNEL, PROJECTS, TRIBHUJ_BUILT, TRIBHUJ_LESSON } from "../content.js";
+import { TRIBHUJ, METHOD, PAPERS, FUNNEL, PROJECTS, TRIBHUJ_BUILT, TRIBHUJ_LESSON, AD_CAMPAIGN } from "../content.js";
 import { Arrow, Split, Magnetic, Counter, Poster, ScrollFill, Status, ExtLink, useReveal } from "../components/ui.jsx";
-import { ShaderBg, NextWorld } from "../components/chrome.jsx";
+import { ShaderBg, NextWorld, ProjectsLink } from "../components/chrome.jsx";
 
 /* ---------------- a CSS 3D triangular prism ---------------- */
 function Prism({ faces, className = "", innerRef }) {
@@ -235,7 +235,7 @@ function Numbers() {
     <section className="tnums">
       {TRIBHUJ.stats.map((s, i) => (
         <div className="tnums__item" key={s.label} data-reveal data-delay={i * 0.12}>
-          <Counter value={s.value} className="tnums__num" />
+          <Counter value={s.value} suffix={s.suffix} decimals={s.decimals || 0} className="tnums__num" />
           <span className="tnums__label">{s.label}</span>
         </div>
       ))}
@@ -291,6 +291,23 @@ function Funnel() {
           </li>
         ))}
       </ol>
+      <div className="funnel__ad" data-reveal>
+        <span className="mono">Meta ads for the IBA masterclasses</span>
+        <p>
+          <b>
+            {AD_CAMPAIGN.currency}
+            {AD_CAMPAIGN.spend}
+            {AD_CAMPAIGN.unit}
+          </b>{" "}
+          spent,{" "}
+          <b className="accent">
+            {AD_CAMPAIGN.currency}
+            {AD_CAMPAIGN.revenue}
+            {AD_CAMPAIGN.unit}
+          </b>{" "}
+          back in enrolments.
+        </p>
+      </div>
     </section>
   );
 }
@@ -352,9 +369,10 @@ function Built() {
         <h2 className="h2" data-split-reveal>
           <Split text="Software I built for it." />
         </h2>
-        <p className="lede" data-reveal>
-          When the class needed a tool, I made one.
-        </p>
+        <div className="built__aside" data-reveal>
+          <p className="lede">When the class needed a tool, I made one.</p>
+          <ProjectsLink inline />
+        </div>
       </div>
       <div className="built__grid">
         {items.map((p, i) => (
@@ -392,6 +410,7 @@ export default function Tribhuj() {
         </div>
       </section>
       <NextWorld to="reel" kicker="Next world" line="Five years of making videos people actually watched." />
+      <ProjectsLink />
     </div>
   );
 }
