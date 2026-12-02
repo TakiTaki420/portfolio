@@ -41,19 +41,25 @@ export const CHAPTERS = [
     big: "15",
     tag: "The beginning",
     title: "Started a YouTube channel.",
-    body: "A Brawl Stars gaming channel, inspired by creators like PewDiePie. It got 17 subscribers in its first 7 months.",
+    body: "A Brawl Stars gaming channel, inspired by creators like PewDiePie.",
   },
   {
-    big: "1 yr",
-    tag: "The break",
-    title: "Took a year off.",
-    body: "I stepped away from the channel for a year.",
+    big: "2.5 mo",
+    tag: "Monetised",
+    title: "Monetised in two and a half months.",
+    body: "The channel qualified for YouTube monetisation about two and a half months after I started it.",
+  },
+  {
+    big: "17K",
+    tag: "First 7 months",
+    title: "17K subscribers in the first 7 months.",
+    body: "The channel grew to 17,000 subscribers within its first seven months.",
   },
   {
     big: "51K",
-    tag: "The restart",
-    title: "Came back and grew to 51K.",
-    body: "I restarted the channel and, at its peak, it reached 51K subscribers and more than 16 million views.",
+    tag: "The peak",
+    title: "Peaked at 51K subscribers.",
+    body: "After that I took a one-year break. When I came back, the channel grew to its peak of 51K subscribers and more than 16 million views.",
   },
   {
     big: "#8",
@@ -73,7 +79,7 @@ export const CHAPTERS = [
     title: "Building, learning, documenting.",
     body: "Building things, learning new things and working on multiple businesses, and documenting it all on my YouTube channel.",
   },
-]
+];
 
 /* Projects. status: "Built" | "Live" | "In development" | "Active" */
 export const PROJECTS = [

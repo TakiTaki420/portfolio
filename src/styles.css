@@ -3327,3 +3327,24 @@ main:focus {
 .chap__big {
   white-space: nowrap;
 }
+
+@media (max-width: 899px) {
+  .chap__big {
+    font-size: clamp(3.4rem, 16vw, 7rem);
+  }
+}
+
+.prow__name,
+.prow__line {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+@media (max-width: 480px) {
+  .prow__name {
+    font-size: 1.45rem;
+  }
+}
+
+.plist {
+  overflow-x: clip;
+}
