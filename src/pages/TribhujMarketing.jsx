@@ -194,11 +194,11 @@ export function Playbook() {
     const st = ScrollTrigger.create({
       trigger: ref.current,
       start: "top top",
-      end: "+=" + N * 75 + "%",
+      end: "+=" + N * 70 + "%",
       pin: true,
-      snap: { snapTo: 1 / (N - 1), duration: { min: 0.2, max: 0.6 }, ease: "power2.inOut" },
+      snap: { snapTo: Array.from({ length: N }, (_, i) => (i + 0.5) / N), duration: { min: 0.2, max: 0.6 }, ease: "power2.inOut" },
       onUpdate: (self) => {
-        const s = Math.round(self.progress * (N - 1));
+        const s = Math.min(N - 1, Math.floor(self.progress * N));
         ref.current.style.setProperty("--fp", self.progress.toFixed(3));
         if (s !== last) {
           last = s;
@@ -211,6 +211,7 @@ export function Playbook() {
 
   const H = 104, top = 380, shrink = 56;
   return (
+    <>
     <section className="pb" ref={ref}>
       <div className="pb__head">
         <span className="mono pb__kicker">The funnel I built</span>
@@ -260,11 +261,14 @@ export function Playbook() {
           </div>
         </div>
       </div>
-      <p className="pb__edge">
+    </section>
+    <section className="pb__edgewrap">
+      <p className="pb__edge" data-reveal>
         <span className="mono">My edge</span>
         {COMPETITION.edge}
       </p>
     </section>
+    </>
   );
 }
 

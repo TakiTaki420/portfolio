@@ -303,6 +303,7 @@ export function Nav() {
   const { go, route } = useSite();
   const [open, setOpen] = useState(false);
   const menu = useRef(null);
+  const closeBtn = useRef(null);
   const tl = useRef(null);
 
   useEffect(() => {
@@ -318,6 +319,7 @@ export function Nav() {
     if (open) {
       lockScroll(true);
       tl.current.timeScale(1).play();
+      setTimeout(() => closeBtn.current?.focus(), 300);
     } else {
       tl.current.timeScale(1.6).reverse();
       lockScroll(false);
@@ -369,7 +371,16 @@ export function Nav() {
         </Magnetic>
       </header>
 
-      <div className="menu" id="menu" ref={menu} aria-hidden={!open} inert={!open ? "" : undefined}>
+      <div className="menu" id="menu" ref={menu} aria-hidden={!open} inert={!open ? "" : undefined} role="dialog" aria-modal="true" aria-label="Menu">
+        <div className="menu__top">
+          <span className="menu__logo">
+            taki<span>.</span>
+          </span>
+          <button className="menu__close" onClick={() => setOpen(false)} ref={closeBtn}>
+            Close
+            <span className="menu__x" aria-hidden="true" />
+          </button>
+        </div>
         <nav className="menu__list" aria-label="Menu">
           {items.map((it, i) => (
             <a key={it.label} href={`#${it.to === "home" ? "" : it.to}`} onClick={nav(it.to, it.section)} className="menu__link">

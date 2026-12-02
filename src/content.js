@@ -41,27 +41,39 @@ export const CHAPTERS = [
     big: "15",
     tag: "The beginning",
     title: "Started a YouTube channel.",
-    body: "A Brawl Stars gaming channel, inspired by creators like PewDiePie. Monetised in about two and a half months, and running for roughly five years.",
+    body: "A Brawl Stars gaming channel, inspired by creators like PewDiePie. It got 17 subscribers in its first 7 months.",
+  },
+  {
+    big: "1 yr",
+    tag: "The break",
+    title: "Took a year off.",
+    body: "I stepped away from the channel for a year.",
+  },
+  {
+    big: "51K",
+    tag: "The restart",
+    title: "Came back and grew to 51K.",
+    body: "I restarted the channel and, at its peak, it reached 51K subscribers and more than 16 million views.",
   },
   {
     big: "#8",
     tag: "IBA",
     title: "Ranked 8th in the IBA BBA admission.",
-    body: "Got into the Institute of Business Administration, University of Dhaka (BBA 34). Preparing for it taught me how the exam actually works.",
+    body: "Got into the Institute of Business Administration, University of Dhaka (BBA 34).",
   },
   {
     big: "△",
     tag: "Tribhuj",
-    title: "Turned the exam I cracked into a programme.",
-    body: "Tribhuj helps students prepare for the IBA admission test. I teach, write the material, run the mocks and do the marketing.",
+    title: "Built a name in IBA admission prep.",
+    body: "Started Tribhuj, marketed it against seniors who already had students, hosted events and mentored 300+ aspirants.",
   },
   {
     big: "Now",
     tag: "Building",
-    title: "Turning what I learned into products.",
-    body: "Apps and websites for students and for myself: a vocab site, a writing simulator, a money tracker, a life management app.",
+    title: "Building, learning, documenting.",
+    body: "Building things, learning new things and working on multiple businesses, and documenting it all on my YouTube channel.",
   },
-];
+]
 
 /* Projects. status: "Built" | "Live" | "In development" | "Active" */
 export const PROJECTS = [
@@ -125,10 +137,11 @@ export const STATEMENT =
   "I make videos, teach students, run campaigns and build products. Different outputs, one habit: make something, put it out, learn from what happens, then do it better.";
 
 export const NOW = [
+  "Working on multiple businesses at once.",
+  "Documenting all of it on my YouTube channel.",
   "Planning the next Tribhuj batch for 2027.",
   "Studying for my BBA at IBA.",
-  "Building small apps for students and for myself.",
-];
+]
 
 export const ABOUT = [
   "I started making content as a teenager because I wanted to make something people would watch. That turned into five years of learning what makes people click, stay and come back.",
@@ -178,7 +191,7 @@ export const TRIBHUJ = {
   status: "Active",
   next: "Next batch in 2027",
   intro:
-    "An IBA BBA admission-preparation programme. I started it after ranking 8th in the admission test, and I run all of it: teaching, material, mocks and marketing.",
+    "An IBA admission-prep initiative I started after ranking 8th. Most of my work went into getting it noticed: the marketing, the events I hosted and the aspirants I helped.",
   stats: [
     { value: 300, suffix: "+", label: "students mentored" },
     { value: 1.2, decimals: 1, suffix: "K", label: "Facebook page followers" },
@@ -188,32 +201,14 @@ export const TRIBHUJ = {
   instagram: "https://www.instagram.com/tribhujedu/",
 };
 
-/* The three faces of the triangle. */
-export const METHOD = [
-  {
-    face: "Teach",
-    title: "Structured lessons",
-    items: ["Arithmetic, number properties, geometry, probability", "Grammar, vocabulary, reading comprehension", "Analytical reasoning and timed writing"],
-  },
-  {
-    face: "Practice",
-    title: "Practice and revision",
-    items: ["Practice sets for every topic", "Timed writing exercises", "Study plans and vocabulary sheets"],
-  },
-  {
-    face: "Mock",
-    title: "Full mock exams",
-    items: ["Mock tests under exam conditions", "Writing mock papers", "Revision planned around the results"],
-  },
-];
-
-/* Material samples. Add real images (no student names). */
-export const PAPERS = [
-  { subject: "Quantitative", image: "" },
-  { subject: "English", image: "" },
-  { subject: "Analytical", image: "" },
-  { subject: "Writing", image: "" },
-];
+/* What I did for the aspirants. count = big number on the ticket. */
+export const EVENTS = [
+  { count: 150, suffix: "+", unit: "students", title: "2 free sessions", body: "Two free sessions, open to every IBA aspirant.", tag: "Free" },
+  { count: 100, suffix: "+", unit: "participants", title: "Quiz competition", body: "A quiz competition for IBA aspirants.", tag: "Competition" },
+  { count: 80, suffix: "+", unit: "participants", title: "2 masterclasses", body: "IBA English and Writing masterclasses. One of them was 10 hours long.", tag: "10 hours" },
+  { count: 40, suffix: "+", unit: "participants", title: "Free mock exam", body: "A full IBA mock test under exam conditions, free to join.", tag: "Free" },
+  { big: "All", unit: "topics", title: "Slides and materials", body: "Slides and study materials for each topic of the IBA exam.", tag: "Resources" },
+]
 
 /* ---- The marketing story: winning students against established seniors ---- */
 export const COMPETITION = {

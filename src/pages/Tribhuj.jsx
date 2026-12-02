@@ -1,23 +1,28 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, reduced, finePointer, useSite } from "../lib/motion.js";
-import { TRIBHUJ, METHOD, PAPERS, PROJECTS, TRIBHUJ_BUILT, TRIBHUJ_LESSON } from "../content.js";
+import { TRIBHUJ, EVENTS, PROJECTS, TRIBHUJ_BUILT, TRIBHUJ_LESSON } from "../content.js";
 import { StandingStart, Playbook, MediaWall } from "./TribhujMarketing.jsx";
 import { AdCampaign } from "./Home.jsx";
 import { Arrow, Split, Magnetic, Counter, Poster, ScrollFill, Status, ExtLink, useReveal } from "../components/ui.jsx";
 import { ShaderBg, NextWorld, ProjectsLink } from "../components/chrome.jsx";
 
-/* ---------------- a CSS 3D triangular prism ---------------- */
-function Prism({ faces, className = "", innerRef }) {
+/* ---------------- a CSS 3D square pyramid ---------------- */
+function Pyramid({ innerRef, className = "" }) {
+  const edge = (
+    <svg className="pyr__edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M50 0.8 L99.4 99.4 L0.6 99.4 Z" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
   return (
-    <div className={`prism ${className}`} aria-hidden={!faces[0]?.title}>
-      <div className="prism__body" ref={innerRef}>
-        {faces.map((f, i) => (
-          <div className="prism__face" style={{ "--i": i }} key={i}>
-            {f.content}
+    <div className={`pyr ${className}`} aria-hidden="true">
+      <div className="pyr__body" ref={innerRef}>
+        {[0, 1, 2, 3].map((i) => (
+          <div className="pyr__face" style={{ "--i": i }} key={i}>
+            {edge}
           </div>
         ))}
-        <div className="prism__cap prism__cap--top" />
-        <div className="prism__cap prism__cap--bottom" />
+        <div className="pyr__base" />
+        <div className="pyr__glow" />
       </div>
     </div>
   );
@@ -34,10 +39,10 @@ function TriHero() {
       if (!reduced) {
         const tl = gsap.timeline({ delay: introDelay });
         tl.from(".thero__title .split__c", { yPercent: 120, duration: 1.5, ease: "expo.out", stagger: 0.04 })
-          .from(".thero .prism", { scale: 0.4, opacity: 0, rotateX: 60, duration: 2, ease: "expo.out" }, 0)
+          .from(".thero .pyr", { scale: 0.3, opacity: 0, y: 120, duration: 2.2, ease: "expo.out" }, 0)
           .from("[data-hero]", { y: 30, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.08 }, 0.5);
         gsap.to(body.current, { "--spin": 360, duration: 24, ease: "none", repeat: -1 });
-        gsap.to(".thero .prism", {
+        gsap.to(".thero .pyr", {
           yPercent: 40,
           scale: 0.7,
           ease: "none",
@@ -62,20 +67,11 @@ function TriHero() {
     };
   }, [booted, introDelay]);
 
-  const faceArt = (word) => ({
-    content: (
-      <span className="prism__art">
-        <span className="mono">IBA admission prep</span>
-        <b>{word}</b>
-      </span>
-    ),
-  });
-
   return (
     <section className="thero" ref={ref}>
       <ShaderBg c1="oklch(0.72 0.15 160)" c2="oklch(0.3 0.08 200)" />
       <div className="thero__grid" aria-hidden="true" />
-      <Prism className="prism--hero" faces={[faceArt("Learn"), faceArt("Practise"), faceArt("Perform")]} innerRef={body} />
+      <Pyramid className="pyr--hero" innerRef={body} />
       <div className="thero__content">
         <div className="thero__meta" data-hero>
           <Status>{TRIBHUJ.status}</Status>
@@ -96,133 +92,68 @@ function TriHero() {
   );
 }
 
-/* ---------------- METHOD: the prism turns with scroll ---------------- */
-function Method() {
-  const ref = useRef(null);
-  const body = useRef(null);
-  const [face, setFace] = useState(0);
-  useLayoutEffect(() => {
-    let last = -1;
-    const st = ScrollTrigger.create({
-      trigger: ref.current,
-      start: "top top",
-      end: "+=" + METHOD.length * 80 + "%",
-      pin: true,
-      scrub: reduced ? false : 1,
-      snap: reduced ? false : { snapTo: 1 / (METHOD.length - 1), duration: { min: 0.3, max: 0.8 }, ease: "power2.inOut" },
-      onUpdate: (self) => {
-        const p = self.progress;
-        const rot = p * 120 * (METHOD.length - 1);
-        if (reduced) body.current.style.setProperty("--spin", -rot);
-        else gsap.to(body.current, { "--spin": -rot, duration: 0.8, ease: "power3.out", overwrite: true });
-        const f = Math.round(p * (METHOD.length - 1));
-        if (f !== last) {
-          last = f;
-          setFace(f);
-        }
-      },
-    });
-    return () => st.kill();
-  }, []);
-  return (
-    <section className="method" ref={ref}>
-      <div className="method__copy">
-        <span className="mono method__kicker">Three sides of the programme</span>
-        <div className="method__dots" aria-hidden="true">
-          {METHOD.map((m, i) => (
-            <span key={m.face} className={i === face ? "is-on" : ""}>
-              {m.face}
-            </span>
-          ))}
-        </div>
-        <div className="method__stack">
-          {METHOD.map((m, i) => (
-            <div key={m.face} className={`method__panel ${i === face ? "is-on" : ""}`} aria-hidden={i !== face}>
-              <h2 className="method__title">{m.title}</h2>
-              <ul>
-                {m.items.map((it) => (
-                  <li key={it}>{it}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-      <Prism
-        className="prism--method"
-        innerRef={body}
-        faces={METHOD.map((m) => ({
-          title: m.face,
-          content: (
-            <span className="prism__art prism__art--method">
-              <b>{m.face}</b>
-            </span>
-          ),
-        }))}
-      />
-    </section>
-  );
-}
-
-/* ---------------- PAPERS: a stack that fans out ---------------- */
-function Papers() {
+/* ---------------- EVENTS: tickets dealt from a stack ---------------- */
+function Events() {
   const ref = useRef(null);
   useLayoutEffect(() => {
     if (reduced) return;
     const mm = gsap.matchMedia();
-    mm.add(
-      { wide: "(min-width: 760px)", narrow: "(max-width: 759px)" },
-      (c) => {
-        const papers = gsap.utils.toArray(".paper", ref.current);
-        const n = papers.length;
-        const tl = gsap.timeline({
-          scrollTrigger: { trigger: ref.current, start: "top top", end: "bottom bottom", scrub: 1 },
-        });
-        papers.forEach((p, i) => {
-          const o = i - (n - 1) / 2;
-          gsap.set(p, { x: 0, y: -i * 8, rotate: o * 4, zIndex: n - i });
-          tl.to(
-            p,
-            c.conditions.wide
-              ? { x: () => o * p.offsetWidth * 1.08, y: Math.abs(o) * 30, rotate: o * 5, ease: "power2.inOut" }
-              : { x: () => o * p.offsetWidth * 0.28, y: Math.abs(o) * 20 - 10, rotate: o * 9, ease: "power2.inOut" },
-            0
-          );
-        });
-        tl.from(".papers__title .split__c", { yPercent: 110, stagger: 0.02, ease: "expo.out" }, 0);
-      }
-    );
+    mm.add("(min-width: 900px)", () => {
+      const grid = ref.current.querySelector(".ev__grid");
+      const tix = gsap.utils.toArray(".ticket", ref.current);
+      const offset = (t) => {
+        const g = grid.getBoundingClientRect();
+        const r = t.getBoundingClientRect();
+        return { x: g.left + g.width / 2 - (r.left + r.width / 2), y: g.top + g.height / 2 - (r.top + r.height / 2) };
+      };
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: ref.current, start: "top top", end: "bottom bottom", scrub: 1, invalidateOnRefresh: true },
+      });
+      tix.forEach((t, i) => {
+        tl.from(
+          t,
+          {
+            x: () => offset(t).x - gsap.getProperty(t, "x"),
+            y: () => offset(t).y - gsap.getProperty(t, "y") - i * 6,
+            rotate: (i - 2) * 5,
+            scale: 0.9,
+            ease: "power3.inOut",
+            duration: 1,
+          },
+          i * 0.12
+        );
+      });
+    });
+    mm.add("(max-width: 899px)", () => {
+      gsap.utils.toArray(".ticket", ref.current).forEach((t) =>
+        gsap.from(t, { y: 50, opacity: 0, rotate: -2, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: t, start: "top 92%", once: true } })
+      );
+    });
     return () => mm.revert();
   }, []);
   return (
-    <section className="papers" ref={ref}>
-      <div className="papers__sticky">
-        <div className="papers__head">
-          <h2 className="h2 papers__title">
-            <Split text="The material." />
-          </h2>
-          <p className="lede">Lessons, practice sets, vocab sheets and mock papers. I wrote all of it.</p>
+    <section className="ev" ref={ref}>
+      <div className="ev__sticky">
+        <div className="ev__head">
+          <span className="mono ev__kicker">For the aspirants</span>
+          <h2 className="h2">What I did for the students.</h2>
+          <p className="lede">Free sessions, mocks, a quiz competition and masterclasses. Events I planned, promoted and hosted myself.</p>
         </div>
-        <div className="papers__deck">
-          {PAPERS.map((p, i) => (
-            <article className="paper" key={p.subject}>
-              {p.image ? (
-                <img src={p.image} alt={`${p.subject} sample`} />
-              ) : (
-                <>
-                  <header className="paper__head">
-                    <span className="paper__brand">△ TRIBHUJ</span>
-                    <span className="mono">IBA BBA · Mock</span>
-                  </header>
-                  <h3 className="paper__subject">{p.subject}</h3>
-                  <div className="paper__lines" aria-hidden="true">
-                    {Array.from({ length: 9 }, (_, k) => (
-                      <i key={k} style={{ width: `${55 + ((k * 37 + i * 11) % 45)}%` }} />
-                    ))}
-                  </div>
-                  <span className="paper__stamp mono">Sample to add</span>
-                </>
-              )}
+        <div className="ev__grid">
+          {EVENTS.map((e, i) => (
+            <article className="ticket" key={e.title} style={{ zIndex: EVENTS.length - i }}>
+              <div className="ticket__stub">
+                <span className="ticket__num">
+                  {e.big ?? e.count}
+                  {e.suffix && <span className="ticket__suffix">{e.suffix}</span>}
+                </span>
+                <span className="mono">{e.unit}</span>
+              </div>
+              <div className="ticket__main">
+                <span className="mono ticket__tag">{e.tag}</span>
+                <h3 className="ticket__title">{e.title}</h3>
+                <p>{e.body}</p>
+              </div>
             </article>
           ))}
         </div>
@@ -327,14 +258,13 @@ export default function Tribhuj() {
   return (
     <div ref={ref} className="page page--tribhuj">
       <TriHero />
-      <Method />
-      <Papers />
       <StandingStart />
       <Playbook />
       <Numbers />
       <section className="tad">
         <AdCampaign />
       </section>
+      <Events />
       <MediaWall />
       <Built />
       <section className="statement">
