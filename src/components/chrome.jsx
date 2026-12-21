@@ -299,6 +299,30 @@ export function ShaderBg({ c1 = "oklch(0.84 0.15 78)", c2 = "oklch(0.35 0.12 300
 /* ============================================================
    NAV + full-screen menu
    ============================================================ */
+/* letters shuffle, then settle left to right (hover on nav links) */
+const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&*+=<>/";
+function scramble(el) {
+  if (reduced || el.dataset.scrambling) return;
+  const text = el.dataset.text || el.textContent;
+  el.dataset.text = text;
+  el.dataset.scrambling = "1";
+  el.style.width = `${el.getBoundingClientRect().width}px`;
+  let frame = 0;
+  const total = text.length * 2 + 6;
+  const id = setInterval(() => {
+    frame++;
+    el.textContent = [...text]
+      .map((c, i) => (c === " " || frame > i * 2 + 6 ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0]))
+      .join("");
+    if (frame >= total) {
+      clearInterval(id);
+      el.textContent = text;
+      el.style.width = "";
+      delete el.dataset.scrambling;
+    }
+  }, 28);
+}
+
 export function Nav() {
   const { go, route } = useSite();
   const [open, setOpen] = useState(false);
@@ -358,8 +382,9 @@ export function Nav() {
               href={`#${it.to === "home" ? "" : it.to}`}
               onClick={nav(it.to, it.section)}
               className={route === it.to && !it.section ? "is-current" : ""}
+              onPointerEnter={(e) => scramble(e.currentTarget.querySelector(".scr"))}
             >
-              {it.label}
+              <span className="scr">{it.label}</span>
             </a>
           ))}
         </nav>

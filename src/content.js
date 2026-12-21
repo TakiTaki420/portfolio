@@ -139,6 +139,38 @@ export const PROJECTS = [
   },
 ];
 
+/* The three forms the particles take on the home page */
+export const FORMS = [
+  {
+    label: "Creator",
+    value: "16M+",
+    unit: "views on YouTube",
+    line: "Videos I script, edit and package myself, from Brawl Stars to documenting the businesses I build.",
+    cta: "Enter the Reel",
+    to: "reel",
+    tone: "red",
+  },
+  {
+    label: "Educator",
+    value: "300+",
+    unit: "aspirants mentored",
+    line: "Tribhuj: built from zero against seniors who already had students, with events, ads and a funnel I made myself.",
+    cta: "Explore Tribhuj",
+    to: "tribhuj",
+    tone: "emerald",
+  },
+  {
+    label: "Builder",
+    value: "6",
+    unit: "apps and websites",
+    line: "Software I design and build with AI tools, for students and for myself.",
+    cta: "See the projects",
+    to: "home",
+    section: "projects",
+    tone: "blue",
+  },
+];
+
 export const STATEMENT =
   "I make videos, teach students, run campaigns and build products. Different outputs, one habit: make something, put it out, learn from what happens, then do it better.";
 

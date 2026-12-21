@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, reduced, finePointer, lenis, useSite } from "../lib/motion.js";
+import * as motion from "../lib/motion.js";
 import {
   PROFILE,
   LINKS,
@@ -14,9 +15,189 @@ import {
   YT_STATS,
   TRIBHUJ,
   AD_CAMPAIGN,
+  FORMS,
 } from "../content.js";
+import { ParticleStory } from "../three/particles.js";
 import { Arrow, Split, Magnetic, Counter, Poster, ScrollFill, Status, ExtLink, useReveal } from "../components/ui.jsx";
-import { ShaderBg } from "../components/chrome.jsx";
+
+/* ---------------- PARTICLE STAGE: the fixed 3D canvas behind the home page ---------------- */
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const smooth = (t) => t * t * (3 - 2 * t);
+/* hold each form, then travel to the next */
+function plateau(p) {
+  if (p < 0.14) return 2;
+  if (p < 0.4) return 2 + smooth((p - 0.14) / 0.26);
+  if (p < 0.6) return 3;
+  if (p < 0.86) return 3 + smooth((p - 0.6) / 0.26);
+  return 4;
+}
+const LAYOUT = {
+  wide: [
+    { x: 0, y: 0, s: 1 },
+    { x: 0.44, y: 0.2, s: 0.95 },
+    { x: 0.42, y: 0.02, s: 1.0 },
+    { x: 0.42, y: 0.0, s: 1.0 },
+    { x: 0.42, y: 0.02, s: 0.92 },
+    { x: 0, y: 0, s: 1 },
+    { x: 0, y: 0.36, s: 0.92 },
+  ],
+  narrow: [
+    { x: 0, y: 0, s: 1 },
+    { x: 0, y: 0.5, s: 0.86 },
+    { x: 0, y: 0.42, s: 1.0 },
+    { x: 0, y: 0.4, s: 1.05 },
+    { x: 0, y: 0.42, s: 1.0 },
+    { x: 0, y: 0, s: 1 },
+    { x: 0, y: 0.5, s: 0.78 },
+  ],
+};
+
+function ParticleStage({ formsST, contactRef }) {
+  const { booted, introDelay } = useSite();
+  const canvas = useRef(null);
+  const engine = useRef(null);
+  useEffect(() => {
+    let dead = false;
+    const make = () => {
+      if (dead || !canvas.current) return;
+      try {
+        engine.current = new ParticleStory(canvas.current, {
+          reduced,
+          mobile: !finePointer || window.innerWidth < 700,
+          layout: (i, narrow) => {
+            const l = (narrow ? LAYOUT.narrow : LAYOUT.wide)[i];
+            // "TAKI." rides along with the contact section, just above its heading
+            if (i === 6 && contactRef.current) {
+              const vh = window.innerHeight;
+              const top = contactRef.current.getBoundingClientRect().top;
+              const screenY = top + (narrow ? Math.max(90, vh * 0.16) : vh * 0.3);
+              return { ...l, y: 1 - (2 * screenY) / vh };
+            }
+            return l;
+          },
+          getTarget: () => {
+            const y = window.scrollY, vh = window.innerHeight;
+            let m = 1;
+            const st = formsST.current;
+            if (st) {
+              if (y < st.start) m = 1 + clamp01((y - (st.start - vh)) / vh);
+              else if (y <= st.end) m = plateau((y - st.start) / Math.max(1, st.end - st.start));
+              else m = 4 + clamp01((y - st.end) / (vh * 0.8));
+            }
+            const c = contactRef.current;
+            if (c) {
+              const t = clamp01((vh - c.getBoundingClientRect().top) / (vh * 0.7));
+              if (t > 0) m = 5 + t;
+            }
+            return m;
+          },
+        });
+        engine.current.velocity = () => motion.lenis?.velocity || 0;
+        if (booted) setTimeout(() => engine.current?.release(), 120);
+      } catch (e) {
+        canvas.current.style.display = "none";
+      }
+    };
+    // the "TAKI." formation needs the display font before it is drawn
+    const fontReady = document.fonts?.load ? document.fonts.load('900 290px "Montserrat"').catch(() => {}) : Promise.resolve();
+    Promise.race([fontReady, new Promise((r) => setTimeout(r, 2500))]).then(make);
+    return () => {
+      dead = true;
+      engine.current?.dispose();
+      engine.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!booted || !engine.current) return;
+    const id = setTimeout(() => engine.current?.release(), introDelay * 1000 + 100);
+    return () => clearTimeout(id);
+  }, [booted, introDelay]);
+  return <canvas ref={canvas} className="stage" aria-hidden="true" />;
+}
+
+/* ---------------- FORMS: one habit, three forms (pinned) ---------------- */
+function Forms({ formsST }) {
+  const { go } = useSite();
+  const ref = useRef(null);
+  const [step, setStep] = useState(0);
+  useLayoutEffect(() => {
+    let last = -1;
+    const st = ScrollTrigger.create({
+      trigger: ref.current,
+      start: "top top",
+      end: "+=300%",
+      pin: true,
+      snap: reduced ? false : { snapTo: [0, 0.5, 1], duration: { min: 0.3, max: 0.9 }, delay: 0.12, ease: "power2.inOut" },
+      onUpdate: (self) => {
+        ref.current.style.setProperty("--fp", self.progress.toFixed(4));
+        const s = self.progress < 0.27 ? 0 : self.progress < 0.73 ? 1 : 2;
+        if (s !== last) {
+          last = s;
+          setStep(s);
+        }
+      },
+    });
+    formsST.current = st;
+    return () => {
+      st.kill();
+      formsST.current = null;
+    };
+  }, [formsST]);
+  return (
+    <section className="forms" ref={ref} data-tone={FORMS[step].tone}>
+      <div className="forms__head">
+        <span className="mono forms__kicker">One habit</span>
+        <h2 className="forms__h">Three forms.</h2>
+      </div>
+      <div className="forms__stack">
+        {FORMS.map((f, i) => (
+          <article key={f.label} className={`form ${i === step ? "is-on" : ""} ${i < step ? "is-past" : ""}`} aria-hidden={i !== step}>
+            <span className="mono form__index">
+              {String(i + 1).padStart(2, "0")} / {String(FORMS.length).padStart(2, "0")}
+            </span>
+            <h3 className="form__label">
+              <Split text={f.label} />
+            </h3>
+            <div className="form__stat">
+              <span className="form__value">
+                <Split text={f.value} />
+              </span>
+              <span className="form__unit">{f.unit}</span>
+            </div>
+            <p className="form__line">{f.line}</p>
+            <a
+              href={`#${f.to === "home" ? f.section : f.to}`}
+              className="form__cta"
+              data-cursor="enter"
+              tabIndex={i === step ? 0 : -1}
+              onClick={(e) => {
+                e.preventDefault();
+                go(f.to, f.section);
+              }}
+            >
+              {f.cta} <Arrow />
+            </a>
+          </article>
+        ))}
+      </div>
+      <div className="forms__rail" aria-hidden="true">
+        <span className="forms__fill" />
+        {FORMS.map((f, i) => (
+          <span
+            key={f.label}
+            className={`forms__tick ${i <= step ? "is-on" : ""}`}
+            data-pos={i === 0 ? "start" : i === FORMS.length - 1 ? "end" : "mid"}
+            style={{ "--at": i / (FORMS.length - 1) }}
+          >
+            <i />
+            <b className="mono">{f.label}</b>
+          </span>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 /* ---------------- HERO ---------------- */
 function Hero() {
@@ -35,18 +216,13 @@ function Hero() {
         ease: "none",
         scrollTrigger: { trigger: ref.current, start: "top top", end: "bottom top", scrub: true },
       });
-      gsap.to(".hero .shader", {
-        scale: 1.2,
-        ease: "none",
-        scrollTrigger: { trigger: ref.current, start: "top top", end: "bottom top", scrub: true },
-      });
     }, ref);
     return () => ctx.revert();
   }, [booted, introDelay]);
 
   return (
     <section className="hero" ref={ref}>
-      <ShaderBg c1="oklch(0.84 0.15 78)" c2="oklch(0.38 0.13 25)" />
+      <div className="hero__veil" aria-hidden="true" />
       <div className="hero__inner">
         <div className="hero__top mono" data-hero>
           <span>{PROFILE.name}</span>
@@ -84,7 +260,11 @@ function Hero() {
           </div>
           <div className="hero__scroll mono" data-hero aria-hidden="true">
             <span className="hero__scroll-line" />
-            Scroll
+            <span>
+              Scroll
+              <br />
+              <span className="hero__hint">Move or click to stir the particles</span>
+            </span>
           </div>
         </div>
       </div>
@@ -558,7 +738,7 @@ function About() {
 }
 
 /* ---------------- CONTACT ---------------- */
-export function Contact() {
+export function Contact({ innerRef }) {
   const items = [
     { label: "Email", href: LINKS.email ? `mailto:${LINKS.email}` : "" },
     { label: "LinkedIn", href: LINKS.linkedin },
@@ -566,8 +746,7 @@ export function Contact() {
     { label: "YouTube", href: LINKS.youtube },
   ];
   return (
-    <section className="contact" id="contact">
-      <ShaderBg c1="oklch(0.84 0.15 78)" c2="oklch(0.3 0.1 280)" className="contact__shader" />
+    <section className="contact" id="contact" ref={innerRef}>
       <div className="contact__inner">
         <span className="mono" data-reveal>
           Have an idea?
@@ -600,12 +779,16 @@ export function Contact() {
 
 export default function Home() {
   const ref = useRef(null);
+  const formsST = useRef(null);
+  const contactRef = useRef(null);
   useReveal(ref);
   return (
     <div ref={ref} className="page page--home">
+      <ParticleStage formsST={formsST} contactRef={contactRef} />
       <Hero />
       <Stats />
       <Marquee words={["Videos", "Classes", "Mock exams", "Campaigns", "Apps", "Websites"]} />
+      <Forms formsST={formsST} />
       <Story />
       <Worlds />
       <Projects />
@@ -613,7 +796,7 @@ export default function Home() {
         <ScrollFill text={STATEMENT} />
       </section>
       <About />
-      <Contact />
+      <Contact innerRef={contactRef} />
     </div>
   );
 }

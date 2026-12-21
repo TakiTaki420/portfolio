@@ -3368,3 +3368,290 @@ main:focus {
     flex-basis: calc(25% - clamp(12px, 1.4vw, 22px) * 3 / 4);
   }
 }
+
+/* ============================================================
+   PARTICLE STAGE (home)
+   ============================================================ */
+.stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+.page--home > section,
+.page--home > div {
+  position: relative;
+  z-index: 1;
+}
+.hero__veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 75% at 12% 92%, oklch(0.1 0.01 275 / 0.82), transparent 70%),
+    radial-gradient(60% 60% at 75% 30%, oklch(0.84 0.15 78 / 0.07), transparent 70%),
+    linear-gradient(to top, var(--bg), transparent 26%);
+}
+.contact {
+  min-height: 100dvh;
+}
+.contact::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(100% 70% at 10% 100%, oklch(0.1 0.01 275 / 0.85), transparent 70%);
+}
+
+/* ============================================================
+   FORMS: one habit, three forms
+   ============================================================ */
+.forms {
+  --tone: var(--red);
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 20px;
+  padding: calc(env(safe-area-inset-top, 0px) + 92px) var(--pad) clamp(24px, 4dvh, 44px);
+  overflow: hidden;
+  transition: --tone 600ms ease;
+}
+.forms[data-tone="emerald"] {
+  --tone: var(--emerald);
+}
+.forms[data-tone="blue"] {
+  --tone: oklch(0.74 0.14 262);
+}
+.forms__head {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+}
+.forms__kicker {
+  color: var(--fg-3);
+}
+.forms__h {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(1.3rem, 1rem + 1vw, 1.8rem);
+  letter-spacing: -0.01em;
+}
+.forms__stack {
+  display: grid;
+  align-content: center;
+  min-height: 0;
+}
+@media (min-width: 900px) {
+  .forms__stack {
+    max-width: 48%;
+  }
+}
+@media (max-width: 899px) {
+  .forms__stack {
+    align-content: end;
+  }
+}
+.form {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: clamp(10px, 2dvh, 20px);
+  justify-items: start;
+  pointer-events: none;
+}
+.form.is-on {
+  pointer-events: auto;
+}
+.form__index {
+  color: var(--tone);
+}
+.form__label {
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-size: clamp(3rem, 0.8rem + 7vw, 8.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: var(--tone);
+  transition: color 600ms ease;
+  text-shadow: 0 0 60px color-mix(in oklch, var(--tone) 40%, transparent);
+}
+.form__stat {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.form__value {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: clamp(2.2rem, 1.2rem + 2.6vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.form__unit {
+  color: var(--fg-2);
+  font-size: var(--t-lg);
+}
+.form__line {
+  color: var(--fg-2);
+  font-size: var(--t-lg);
+  line-height: 1.55;
+  max-width: 40ch;
+}
+.form__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--tone);
+  color: oklch(0.12 0.01 275);
+  font-weight: 600;
+  font-size: var(--t-sm);
+  transition: background-color 600ms ease, transform 160ms var(--ease-out);
+}
+.form__cta:active {
+  transform: scale(0.97);
+}
+/* letter rolls */
+.form .split__c {
+  transform: translateY(108%) rotate(6deg);
+  transition: transform 0.55s cubic-bezier(0.7, 0, 0.84, 0) calc(var(--ci) * 14ms);
+}
+.form.is-past .split__c {
+  transform: translateY(-108%) rotate(-6deg);
+}
+.form.is-on .split__c {
+  transform: none;
+  transition: transform 1s var(--ease-out) calc(180ms + var(--ci) * 32ms);
+}
+.form__index,
+.form__unit,
+.form__line,
+.form__cta {
+  opacity: 0;
+  transform: translateY(18px);
+  filter: blur(6px);
+  transition: opacity 0.35s ease, transform 0.5s var(--ease-out), filter 0.35s ease;
+}
+.form.is-on .form__index,
+.form.is-on .form__unit,
+.form.is-on .form__line,
+.form.is-on .form__cta {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: opacity 0.7s ease 0.45s, transform 1s var(--ease-out) 0.45s, filter 0.7s ease 0.45s;
+}
+.form.is-on .form__line {
+  transition-delay: 0.55s;
+}
+.form.is-on .form__cta {
+  transition-delay: 0.65s;
+}
+.forms__rail {
+  position: relative;
+  height: 44px;
+  margin-inline: 8px;
+}
+@media (min-width: 900px) {
+  .forms__rail {
+    max-width: 44%;
+  }
+}
+.forms__rail::before,
+.forms__fill {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 6px;
+  height: 2px;
+  background: var(--line-2);
+}
+.forms__fill {
+  background: var(--tone);
+  transform-origin: left;
+  transform: scaleX(var(--fp, 0));
+  box-shadow: 0 0 14px var(--tone);
+}
+.forms__tick {
+  position: absolute;
+  top: 0;
+  left: calc(var(--at) * 100%);
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.forms__tick i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--line-2);
+  transition: background-color 400ms ease, border-color 400ms ease;
+}
+.forms__tick.is-on i {
+  background: var(--tone);
+  border-color: var(--tone);
+  box-shadow: 0 0 12px var(--tone);
+}
+.forms__tick b {
+  font-weight: 400;
+  color: var(--fg-3);
+  transition: color 400ms ease;
+}
+.forms__tick.is-on b {
+  color: var(--fg);
+}
+.forms__tick[data-pos="start"] {
+  transform: translateX(-7px);
+  justify-items: start;
+}
+.forms__tick[data-pos="end"] {
+  transform: translateX(calc(-100% + 7px));
+  justify-items: end;
+}
+@media (max-width: 899px) {
+  .form__line {
+    font-size: var(--t-sm);
+  }
+  .form__unit {
+    font-size: var(--t-sm);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .form .split__c,
+  .form.is-past .split__c {
+    transform: none;
+    transition: none;
+  }
+  .form:not(.is-on) {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 899px) {
+  .hero__veil {
+    background:
+      linear-gradient(to bottom, transparent 18%, oklch(0.1 0.01 275 / 0.72) 46%, var(--bg) 100%);
+  }
+  .contact__inner {
+    padding-top: max(190px, 26dvh);
+  }
+}
+
+.hero__hint {
+  color: var(--fg-3);
+  opacity: 0.8;
+  font-size: 0.62rem;
+}
+.scr {
+  display: inline-block;
+  white-space: nowrap;
+  overflow: visible;
+}

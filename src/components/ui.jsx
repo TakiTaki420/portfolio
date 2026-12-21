@@ -14,13 +14,14 @@ export function Arrow({ dir = "right", size = 16 }) {
 /* ---------- split text: words > chars, each char in a mask ---------- */
 export function Split({ text, className = "", as: Tag = "span", wordClass = "" }) {
   const words = text.split(" ");
+  let n = 0;
   return (
     <Tag className={`split ${className}`} aria-label={text}>
       {words.map((w, wi) => (
         <Fragment key={wi}>
           <span className={`split__w ${wordClass}`} aria-hidden="true">
             {[...w].map((c, ci) => (
-              <span className="split__c" key={ci}>
+              <span className="split__c" key={ci} style={{ "--ci": n++ }}>
                 {c}
               </span>
             ))}
