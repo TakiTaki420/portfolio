@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useRef } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, reduced, finePointer } from "../lib/motion.js";
 
 /* ---------- icons ---------- */
@@ -97,10 +97,11 @@ export function Counter({ value, prefix = "", suffix = "", decimals = 0, classNa
 
 /* ---------- generated poster: placeholder art until a real image exists ---------- */
 export function Poster({ image, hue = 40, title, sub, index, label = "Image to add", className = "", style }) {
-  if (image)
+  const [failed, setFailed] = useState(false);
+  if (image && !failed)
     return (
       <div className={`poster poster--img ${className}`} style={style}>
-        <img src={image} alt={title || ""} loading="lazy" draggable="false" />
+        <img src={image} alt={title || ""} loading="lazy" draggable="false" onError={() => setFailed(true)} />
       </div>
     );
   return (

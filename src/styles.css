@@ -3348,3 +3348,23 @@ main:focus {
 .plist {
   overflow-x: clip;
 }
+
+/* thumbnail wall: flexible count, last row centred */
+.twall__grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.twall__item {
+  flex: 0 0 calc(50% - 6px);
+}
+@media (min-width: 760px) {
+  .twall__grid {
+    gap: clamp(12px, 1.4vw, 22px);
+    width: min(100%, 1240px);
+  }
+  .twall__item {
+    flex-basis: calc(25% - clamp(12px, 1.4vw, 22px) * 3 / 4);
+  }
+}

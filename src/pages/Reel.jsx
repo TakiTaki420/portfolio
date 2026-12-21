@@ -184,7 +184,7 @@ function Drum({ onOpen }) {
               className={`clip ${i === active ? "is-active" : ""}`}
               onClick={() => onClip(i)}
               data-cursor={i === active ? "play" : "view"}
-              aria-label={i === active ? `Play: ${v.title}` : `Show clip ${i + 1}`}
+              aria-label={i === active ? `Play video ${i + 1}${v.title ? `: ${v.title}` : ""}` : `Show clip ${i + 1}`}
               tabIndex={i === active ? 0 : -1}
             >
               <Poster image={thumb(v.id)} hue={18 + ((i * 23) % 40)} index={i + 1} label="Thumbnail to add" className="clip__poster" />
@@ -204,7 +204,7 @@ function Drum({ onOpen }) {
             Clip {pad(active + 1)} / {pad(N)}
           </span>
           <span className="reel__title" key={active}>
-            {VIDEOS[active].title}
+            {VIDEOS[active].title || `Video ${pad(active + 1)}`}
           </span>
         </div>
         <span className="mono tabnum reel__tc" ref={tcRef}>
@@ -254,12 +254,12 @@ function Player({ index, onClose }) {
   }, [index, onClose]);
   if (index == null) return null;
   return (
-    <div className="player" ref={ref} role="dialog" aria-modal="true" aria-label={v.title} onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="player" ref={ref} role="dialog" aria-modal="true" aria-label={v.title || `Video ${index + 1}`} onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="player__box">
         {v.id ? (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1`}
-            title={v.title}
+            title={v.title || `Video ${index + 1}`}
             allow="autoplay; encrypted-media; picture-in-picture"
             allowFullScreen
           />
@@ -282,7 +282,7 @@ function ThumbWall() {
   const ref = useRef(null);
   const [open, setOpen] = useState(null);
   const close = useCallback(() => setOpen(null), []);
-  const CENTER = 7;
+  const CENTER = Math.min(THUMBNAILS.length - 1, THUMBNAILS.length > 8 ? 7 : 1);
   useLayoutEffect(() => {
     if (reduced) return;
     const mm = gsap.matchMedia();
@@ -290,7 +290,10 @@ function ThumbWall() {
       const tl = gsap.timeline({
         scrollTrigger: { trigger: ref.current, start: "top top", end: "+=170%", pin: true, scrub: 1 },
       });
-      tl.fromTo(".twall__grid", { scale: 4.2 }, { scale: 1, ease: "power2.inOut", duration: 1 }, 0)
+      const grid = ref.current.querySelector(".twall__grid");
+      const c = grid.children[CENTER];
+      gsap.set(grid, { transformOrigin: () => `${c.offsetLeft + c.offsetWidth / 2}px ${c.offsetTop + c.offsetHeight / 2}px` });
+      tl.fromTo(grid, { scale: 3.4 }, { scale: 1, ease: "power2.inOut", duration: 1 }, 0)
         .fromTo(".twall__item:not(.is-center)", { opacity: 0.1 }, { opacity: 1, ease: "power1.in", duration: 0.8 }, 0.1)
         .fromTo(".twall__copy", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.3 }, 0.7);
     }, ref);
@@ -321,7 +324,7 @@ function ThumbWall() {
                 data-cursor="view"
                 aria-label={t.title || `Thumbnail ${i + 1}`}
               >
-                <Poster image={src} hue={10 + ((i * 29) % 60)} index={i + 1} label="Thumbnail to add" />
+                <Poster image={src} hue={10 + ((i * 29) % 60)} index={i + 1} label="Thumbnail to add" title={t.title} />
               </button>
             );
           })}

@@ -167,19 +167,18 @@ export const YT_STATS = [
 /* Your best videos. id = the part after "watch?v=" in the YouTube URL.
    With an id, the real thumbnail shows and clicking plays the video. */
 export const VIDEOS = [
-  { id: "", title: "Video title goes here" },
-  { id: "", title: "Video title goes here" },
-  { id: "", title: "Video title goes here" },
-  { id: "", title: "Video title goes here" },
-  { id: "", title: "Video title goes here" },
-  { id: "", title: "Video title goes here" },
-  { id: "", title: "Video title goes here" },
-  { id: "", title: "Video title goes here" },
+  { id: "PqU-l16dujg", title: "" },
+  { id: "Ka7TGfQEQZY", title: "" },
+  { id: "OwALN-JUW38", title: "" },
+  { id: "m1NM60psZRE", title: "" },
+  { id: "Dr1-ReC6xOk", title: "" },
+  { id: "PEN8eVKNWDw", title: "" },
+  { id: "zaMFCgDPDZ0", title: "" },
 ];
 
 /* YouTube thumbnails you designed. src = "images/thumbs/1.jpg", or leave "" and
    add a youtube ID to use that video's own thumbnail. */
-export const THUMBNAILS = Array.from({ length: 15 }, () => ({ src: "", youtube: "", title: "" }));
+export const THUMBNAILS = VIDEOS.map((v) => ({ src: "", youtube: v.id, title: v.title }));
 
 export const YT_WORKFLOW = [
   { track: "IDEA", title: "Find the angle", body: "Pick a concept the audience already cares about, then find the version of it nobody has made yet." },
