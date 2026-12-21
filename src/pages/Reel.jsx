@@ -66,7 +66,7 @@ function ReelHero() {
           <Split text="The Reel" />
         </h1>
         <p className="rhero__lede" data-hero>
-          Five years of Brawl Stars videos. Every idea, script, edit and thumbnail made by me.
+          From Brawl Stars videos to documenting the businesses I build. Every idea, script, edit and thumbnail made by me.
         </p>
       </div>
       <div className="rhero__stats" data-hero>

@@ -167,13 +167,13 @@ export const YT_STATS = [
 /* Your best videos. id = the part after "watch?v=" in the YouTube URL.
    With an id, the real thumbnail shows and clicking plays the video. */
 export const VIDEOS = [
-  { id: "PqU-l16dujg", title: "" },
-  { id: "Ka7TGfQEQZY", title: "" },
-  { id: "OwALN-JUW38", title: "" },
-  { id: "m1NM60psZRE", title: "" },
-  { id: "Dr1-ReC6xOk", title: "" },
-  { id: "PEN8eVKNWDw", title: "" },
-  { id: "zaMFCgDPDZ0", title: "" },
+  { id: "PqU-l16dujg", title: "I Started a Coaching Business With Zero Experience · Here's What I've Learned" },
+  { id: "Ka7TGfQEQZY", title: "How to Study Like an A+ Student" },
+  { id: "OwALN-JUW38", title: "MOST EXPENSIVE Items in Brawl Stars (Ranked)" },
+  { id: "m1NM60psZRE", title: "EVERY Brawl Stars CURRENCY Explained!" },
+  { id: "Dr1-ReC6xOk", title: "Ranking EVERY FREE Item in Brawl Stars!" },
+  { id: "PEN8eVKNWDw", title: "Brawl Stars WEIRDEST Maps..." },
+  { id: "zaMFCgDPDZ0", title: "This Video Literally Took 10 HOURS To Edit" },
 ];
 
 /* YouTube thumbnails you designed. src = "images/thumbs/1.jpg", or leave "" and
