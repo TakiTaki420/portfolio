@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { initSmooth, lenis, ScrollTrigger, SiteContext, scrollTo } from "./lib/motion.js";
 import { Cursor, Preloader, Transition, Nav, Footer } from "./components/chrome.jsx";
+import Dock from "./components/Dock.jsx";
 import Home from "./pages/Home.jsx";
 import Reel from "./pages/Reel.jsx";
 import Tribhuj from "./pages/Tribhuj.jsx";
@@ -73,7 +74,7 @@ export default function App() {
     return () => window.removeEventListener("popstate", onPop);
   }, [go]);
 
-  const ctx = useMemo(() => ({ go, booted, route, introDelay }), [go, booted, route, introDelay]);
+  const ctx = useMemo(() => ({ go, booted, route, introDelay, firstLoad: introDelay < 0.5 }), [go, booted, route, introDelay]);
   const Page = ROUTES[route];
 
   return (
@@ -88,6 +89,14 @@ export default function App() {
         <Page />
       </main>
       <Footer />
+      <Dock />
+      <div className="frame" aria-hidden="true">
+        <i className="frame__c frame__c--tl" />
+        <i className="frame__c frame__c--tr" />
+        <i className="frame__c frame__c--bl" />
+        <i className="frame__c frame__c--br" />
+        <span className="frame__safe" />
+      </div>
       <Transition ref={tr} />
       <div className="grain" aria-hidden="true" />
     </SiteContext.Provider>

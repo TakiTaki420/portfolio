@@ -18,6 +18,7 @@ import {
   FORMS,
 } from "../content.js";
 import { ParticleStory } from "../three/particles.js";
+import { sound } from "../lib/sound.js";
 import { Arrow, Split, Magnetic, Counter, Poster, ScrollFill, Status, ExtLink, useReveal } from "../components/ui.jsx";
 
 /* ---------------- PARTICLE STAGE: the fixed 3D canvas behind the home page ---------------- */
@@ -77,10 +78,10 @@ function ParticleStage({ formsST, contactRef }) {
           },
           getTarget: () => {
             const y = window.scrollY, vh = window.innerHeight;
-            let m = 1;
+            let m = 0;
             const st = formsST.current;
             if (st) {
-              if (y < st.start) m = 1 + clamp01((y - (st.start - vh)) / vh);
+              if (y < st.start) m = 2 * clamp01((y - (st.start - vh)) / vh);
               else if (y <= st.end) m = plateau((y - st.start) / Math.max(1, st.end - st.start));
               else m = 4 + clamp01((y - st.end) / (vh * 0.8));
             }
@@ -116,8 +117,33 @@ function ParticleStage({ formsST, contactRef }) {
   return <canvas ref={canvas} className="stage" aria-hidden="true" />;
 }
 
+/* vector stand-ins for the particle forms (phones) */
+function FormGlyphs({ step }) {
+  return (
+    <div className="glyphs" aria-hidden="true">
+      <svg viewBox="0 0 200 160" className={`glyph ${step === 0 ? "is-on" : ""}`}>
+        <rect x="12" y="20" width="176" height="120" rx="34" pathLength="1" />
+        <rect x="26" y="34" width="148" height="92" rx="24" pathLength="1" className="glyph__soft" />
+        <path d="M86 56 L126 80 L86 104 Z" pathLength="1" className="glyph__fill" />
+      </svg>
+      <svg viewBox="0 0 200 160" className={`glyph ${step === 1 ? "is-on" : ""}`}>
+        <path d="M100 10 L176 128 L100 150 L24 128 Z" pathLength="1" />
+        <path d="M100 10 L100 150" pathLength="1" />
+        <path d="M100 10 L70 112 L176 128 M70 112 L24 128" pathLength="1" className="glyph__soft" />
+      </svg>
+      <svg viewBox="0 0 200 160" className={`glyph ${step === 2 ? "is-on" : ""}`}>
+        {[0, 1, 2].flatMap((r) =>
+          [0, 1, 2].map((c) => (
+            <rect key={`${r}${c}`} x={34 + c * 46} y={14 + r * 46} width="38" height="38" rx="10" pathLength="1" className={(r + c) % 2 ? "glyph__soft" : ""} />
+          ))
+        )}
+      </svg>
+    </div>
+  );
+}
+
 /* ---------------- FORMS: one habit, three forms (pinned) ---------------- */
-function Forms({ formsST }) {
+function Forms({ formsST, glyphs }) {
   const { go } = useSite();
   const ref = useRef(null);
   const [step, setStep] = useState(0);
@@ -128,7 +154,7 @@ function Forms({ formsST }) {
       start: "top top",
       end: "+=300%",
       pin: true,
-      snap: reduced ? false : { snapTo: [0, 0.5, 1], duration: { min: 0.3, max: 0.9 }, delay: 0.12, ease: "power2.inOut" },
+      snap: reduced ? false : { snapTo: [0, 0.5, 1], directional: false, duration: { min: 0.3, max: 0.9 }, delay: 0.15, ease: "power2.inOut" },
       onUpdate: (self) => {
         ref.current.style.setProperty("--fp", self.progress.toFixed(4));
         const s = self.progress < 0.27 ? 0 : self.progress < 0.73 ? 1 : 2;
@@ -145,7 +171,7 @@ function Forms({ formsST }) {
     };
   }, [formsST]);
   return (
-    <section className="forms" ref={ref} data-tone={FORMS[step].tone}>
+    <section className="forms" data-clip="Three forms" ref={ref} data-tone={FORMS[step].tone}>
       <div className="forms__head">
         <span className="mono forms__kicker">One habit</span>
         <h2 className="forms__h">Three forms.</h2>
@@ -181,6 +207,7 @@ function Forms({ formsST }) {
           </article>
         ))}
       </div>
+      {glyphs && <FormGlyphs step={step} />}
       <div className="forms__rail" aria-hidden="true">
         <span className="forms__fill" />
         {FORMS.map((f, i) => (
@@ -199,34 +226,128 @@ function Forms({ formsST }) {
   );
 }
 
-/* ---------------- HERO ---------------- */
-function Hero() {
-  const { go, booted, introDelay } = useSite();
+/* ---------------- HERO: program monitor + title sequence ---------------- */
+const CUT_WORDS = [
+  { w: "I", v: "a" },
+  { w: "BUILD", v: "b" },
+  { w: "THINGS", v: "c" },
+  { w: "PEOPLE", v: "a" },
+  { w: "ACTUALLY", v: "b" },
+  { w: "USE.", v: "c" },
+];
+const thumbMax = (id) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+const thumbHq = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+
+/* a rapid-cut montage of real thumbnails, graded like a monitor feed */
+function Montage({ onCut }) {
   const ref = useRef(null);
+  const [i, setI] = useState(0);
+  const shots = VIDEOS.filter((v) => v.id);
+  useEffect(() => {
+    if (reduced || shots.length < 2) return;
+    let visible = true;
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    io.observe(ref.current);
+    const id = setInterval(() => {
+      if (!visible || document.hidden) return;
+      setI((n) => (n + 1) % shots.length);
+    }, 1100);
+    return () => {
+      clearInterval(id);
+      io.disconnect();
+    };
+  }, [shots.length]);
+  useEffect(() => {
+    onCut?.(shots[i]);
+  }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!shots.length) return null;
+  return (
+    <div className="mont" ref={ref} aria-hidden="true">
+      {shots.map((v, k) => (
+        <img
+          key={v.id}
+          src={thumbMax(v.id)}
+          alt=""
+          className={`mont__shot ${k === i ? "is-on" : ""}`}
+          style={{ "--kx": `${((k * 37) % 7) - 3}%`, "--ky": `${((k * 23) % 5) - 2}%` }}
+          onError={(e) => {
+            if (!e.currentTarget.dataset.fb) {
+              e.currentTarget.dataset.fb = "1";
+              e.currentTarget.src = thumbHq(v.id);
+            }
+          }}
+          draggable="false"
+        />
+      ))}
+      <span className="mont__grade" />
+      <span className="mont__scan" />
+    </div>
+  );
+}
+
+function Hero() {
+  const { go, booted, introDelay, firstLoad } = useSite();
+  const ref = useRef(null);
+  const [shot, setShot] = useState(null);
+  const shotNo = shot ? VIDEOS.findIndex((v) => v.id === shot.id) + 1 : 1;
   useLayoutEffect(() => {
-    if (!booted || reduced) return;
+    if (!booted || reduced) {
+      if (ref.current) ref.current.querySelector(".cuts").style.display = "none";
+      return;
+    }
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ delay: introDelay });
-      tl.from(".hero__title .split__c", { yPercent: 120, rotate: 10, duration: 1.5, ease: "expo.out", stagger: 0.022 })
-        .from("[data-hero]", { y: 40, opacity: 0, duration: 1.3, ease: "expo.out", stagger: 0.08 }, 0.45)
-        .from(".hero__rule", { scaleX: 0, duration: 1.6, ease: "expo.inOut" }, 0.2);
+      let at = 0;
+      if (firstLoad) {
+        // hype-edit title sequence: one word per cut, then a flash frame
+        const words = gsap.utils.toArray(".cuts__w");
+        gsap.set(".cuts", { display: "grid" });
+        words.forEach((w, k) => {
+          const d = k === words.length - 1 ? 0.3 : 0.15;
+          tl.set(w, { display: "block" }, at)
+            .add(() => sound.tick(900 + k * 180), at)
+            .fromTo(w, { scale: 1.25 }, { scale: 1, duration: d, ease: "power3.out" }, at)
+            .set(w, { display: "none" }, at + d);
+          at += d;
+        });
+        tl.set(".cuts__flash", { opacity: 1 }, at)
+          .set(".cuts", { display: "none" }, at + 0.05)
+          .to(".cuts__flash", { opacity: 0, duration: 0.35 }, at + 0.05);
+        at += 0.05;
+      } else gsap.set(".cuts", { display: "none" });
+      tl.from(".hero__title .split__c", { yPercent: 120, rotate: 10, duration: 1.4, ease: "expo.out", stagger: 0.02 }, at)
+        .from(".mont", { scale: 1.25, filter: "blur(20px)", duration: 1.8, ease: "expo.out" }, at)
+        .from("[data-hero]", { y: 40, opacity: 0, duration: 1.3, ease: "expo.out", stagger: 0.08 }, at + 0.4)
+        .from(".hero__rule", { scaleX: 0, duration: 1.6, ease: "expo.inOut" }, at + 0.2);
       gsap.to(".hero__inner", {
         yPercent: -18,
         opacity: 0.15,
         ease: "none",
         scrollTrigger: { trigger: ref.current, start: "top top", end: "bottom top", scrub: true },
       });
+      gsap.to(".mont", {
+        scale: 1.15,
+        yPercent: 12,
+        ease: "none",
+        scrollTrigger: { trigger: ref.current, start: "top top", end: "bottom top", scrub: true },
+      });
     }, ref);
     return () => ctx.revert();
-  }, [booted, introDelay]);
+  }, [booted, introDelay, firstLoad]);
 
   return (
-    <section className="hero" ref={ref}>
+    <section className="hero" data-clip="Intro" ref={ref}>
+      <Montage onCut={setShot} />
       <div className="hero__veil" aria-hidden="true" />
       <div className="hero__inner">
         <div className="hero__top mono" data-hero>
           <span>{PROFILE.name}</span>
-          <span className="hide-sm">Creator · Founder · IBA BBA 34</span>
+          <span className="hero__pgm hide-sm">
+            <i className="rec" /> PGM · A{String(shotNo).padStart(3, "0")}
+            <span className="hero__pgmtitle" key={shot?.id}>
+              {shot?.title || "Creator · Founder · IBA BBA 34"}
+            </span>
+          </span>
           <span>{PROFILE.location}</span>
         </div>
         <h1 className="hero__title">
@@ -263,11 +384,19 @@ function Hero() {
             <span>
               Scroll
               <br />
-              <span className="hero__hint">Move or click to stir the particles</span>
+              <span className="hero__hint">or drag the timeline below</span>
             </span>
           </div>
         </div>
       </div>
+      <div className="cuts" aria-hidden="true">
+        {CUT_WORDS.map((c) => (
+          <span key={c.w} className={`cuts__w cuts__w--${c.v}`}>
+            {c.w}
+          </span>
+        ))}
+      </div>
+      <span className="cuts__flash" aria-hidden="true" />
     </section>
   );
 }
@@ -275,7 +404,7 @@ function Hero() {
 /* ---------------- STATS ---------------- */
 function Stats() {
   return (
-    <section className="stats">
+    <section className="stats" data-clip="Numbers">
       {HERO_STATS.map((s, i) => (
         <div className="stats__item" key={s.label} data-reveal data-delay={i * 0.1}>
           <Counter value={s.value} prefix={s.prefix} suffix={s.suffix} className="stats__num" />
@@ -373,7 +502,7 @@ function Story() {
     return () => mm.revert();
   }, []);
   return (
-    <section className="story" ref={ref} id="story">
+    <section className="story" data-clip="How I got here" ref={ref} id="story">
       <div className="story__head">
         <h2 className="h2" data-split-reveal>
           <Split text="How I got here." />
@@ -472,7 +601,7 @@ function Worlds() {
     go(to);
   };
   return (
-    <section className="worlds" ref={ref} id="work">
+    <section className="worlds" data-clip="Two worlds" ref={ref} id="work">
       <div className="worlds__intro">
         <h2 className="h2" data-split-reveal>
           <Split text="Two things I built from nothing." />
@@ -562,7 +691,7 @@ export function AdCampaign() {
     return () => ctx.revert();
   }, []);
   return (
-    <article className="ad" ref={ref} data-reveal>
+    <article className="ad" ref={ref} data-cut>
       <div className="ad__copy">
         <span className="mono ad__kicker">{a.kicker}</span>
         <h3 className="ad__title">{a.title}</h3>
@@ -639,7 +768,7 @@ function Projects() {
   }, [active]);
 
   return (
-    <section className="projects" id="projects">
+    <section className="projects" data-clip="Projects" id="projects">
       <div className="projects__head">
         <h2 className="h2" data-split-reveal>
           <Split text="Things I've built." />
@@ -663,7 +792,7 @@ function Projects() {
             </>
           );
           return (
-            <li key={p.name} className={`prow ${active === i ? "is-active" : ""}`} onPointerEnter={() => setActive(i)} data-reveal>
+            <li key={p.name} className={`prow ${active === i ? "is-active" : ""}`} onPointerEnter={() => setActive(i)} data-cut>
               {p.href ? (
                 <a className="prow__in" href={p.href} target="_blank" rel="noreferrer" data-cursor="view">
                   {Inner}
@@ -708,7 +837,7 @@ function About() {
     return () => ctx.revert();
   }, []);
   return (
-    <section className="about" ref={ref} id="about">
+    <section className="about" data-clip="About" ref={ref} id="about">
       <div className="about__photo">
         <Poster image={PROFILE.portrait} hue={70} title="Portrait of you" label="Photo to add" />
       </div>
@@ -721,7 +850,7 @@ function About() {
             {p}
           </p>
         ))}
-        <div className="now" data-reveal>
+        <div className="now" data-cut>
           <div className="now__head">
             <span className="mono">Right now</span>
             <span className="mono now__date">Updated {AS_OF.now}</span>
@@ -746,7 +875,7 @@ export function Contact({ innerRef }) {
     { label: "YouTube", href: LINKS.youtube },
   ];
   return (
-    <section className="contact" id="contact" ref={innerRef}>
+    <section className="contact" data-clip="Contact" id="contact" ref={innerRef}>
       <div className="contact__inner">
         <span className="mono" data-reveal>
           Have an idea?
@@ -781,18 +910,20 @@ export default function Home() {
   const ref = useRef(null);
   const formsST = useRef(null);
   const contactRef = useRef(null);
+  // the particle cloud is a desktop experience; phones get vector glyphs instead
+  const [particlesOn] = useState(() => finePointer && window.innerWidth >= 900 && !reduced);
   useReveal(ref);
   return (
     <div ref={ref} className="page page--home">
-      <ParticleStage formsST={formsST} contactRef={contactRef} />
+      {particlesOn && <ParticleStage formsST={formsST} contactRef={contactRef} />}
       <Hero />
       <Stats />
       <Marquee words={["Videos", "Classes", "Mock exams", "Campaigns", "Apps", "Websites"]} />
-      <Forms formsST={formsST} />
+      <Forms formsST={formsST} glyphs={!particlesOn} />
       <Story />
       <Worlds />
       <Projects />
-      <section className="statement">
+      <section className="statement" data-clip="The habit">
         <ScrollFill text={STATEMENT} />
       </section>
       <About />

@@ -153,7 +153,7 @@ export function StandingStart() {
   }, []);
 
   return (
-    <section className="ss" ref={ref}>
+    <section className="ss" data-clip="Competition" ref={ref}>
       <canvas ref={canvas} className="ss__canvas" aria-hidden="true" />
       <div className="ss__labels" ref={labels} aria-hidden="true">
         <span className="mono ss__label ss__label--tribhuj">{COMPETITION.tribhujLabel}</span>
@@ -196,7 +196,7 @@ export function Playbook() {
       start: "top top",
       end: "+=" + N * 70 + "%",
       pin: true,
-      snap: { snapTo: Array.from({ length: N }, (_, i) => (i + 0.5) / N), duration: { min: 0.2, max: 0.6 }, ease: "power2.inOut" },
+      snap: { snapTo: Array.from({ length: N }, (_, i) => (i + 0.5) / N), directional: false, duration: { min: 0.2, max: 0.6 }, delay: 0.15, ease: "power2.inOut" },
       onUpdate: (self) => {
         const s = Math.min(N - 1, Math.floor(self.progress * N));
         ref.current.style.setProperty("--fp", self.progress.toFixed(3));
@@ -212,7 +212,7 @@ export function Playbook() {
   const H = 104, top = 380, shrink = 56;
   return (
     <>
-    <section className="pb" ref={ref}>
+    <section className="pb" data-clip="Funnel" ref={ref}>
       <div className="pb__head">
         <span className="mono pb__kicker">The funnel I built</span>
         <h2 className="h2">How Tribhuj got noticed.</h2>
@@ -301,7 +301,7 @@ export function MediaWall() {
   const thumbOf = (m) => (m.type === "video" && m.youtube ? `https://i.ytimg.com/vi/${m.youtube}/hqdefault.jpg` : m.type === "design" ? m.src : "");
 
   return (
-    <section className="mwall" ref={ref}>
+    <section className="mwall" data-clip="Videos & design" ref={ref}>
       <div className="mwall__head">
         <span className="mono mwall__kicker">Made for Tribhuj</span>
         <h2 className="h2" data-split-reveal>

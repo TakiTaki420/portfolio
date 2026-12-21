@@ -68,7 +68,7 @@ function TriHero() {
   }, [booted, introDelay]);
 
   return (
-    <section className="thero" ref={ref}>
+    <section className="thero" data-clip="Tribhuj" ref={ref}>
       <ShaderBg c1="oklch(0.72 0.15 160)" c2="oklch(0.3 0.08 200)" />
       <div className="thero__grid" aria-hidden="true" />
       <Pyramid className="pyr--hero" innerRef={body} />
@@ -132,7 +132,7 @@ function Events() {
     return () => mm.revert();
   }, []);
   return (
-    <section className="ev" ref={ref}>
+    <section className="ev" data-clip="Events" ref={ref}>
       <div className="ev__sticky">
         <div className="ev__head">
           <span className="mono ev__kicker">For the aspirants</span>
@@ -165,7 +165,7 @@ function Events() {
 /* ---------------- NUMBERS ---------------- */
 function Numbers() {
   return (
-    <section className="tnums">
+    <section className="tnums" data-clip="Growth">
       {TRIBHUJ.stats.map((s, i) => (
         <div className="tnums__item" key={s.label} data-reveal data-delay={i * 0.12}>
           <Counter value={s.value} suffix={s.suffix} decimals={s.decimals || 0} className="tnums__num" />
@@ -231,7 +231,7 @@ function TiltCard({ p }) {
 function Built() {
   const items = PROJECTS.filter((p) => TRIBHUJ_BUILT.includes(p.name));
   return (
-    <section className="built">
+    <section className="built" data-clip="Software">
       <div className="built__head">
         <h2 className="h2" data-split-reveal>
           <Split text="Software I built for it." />
@@ -243,7 +243,7 @@ function Built() {
       </div>
       <div className="built__grid">
         {items.map((p, i) => (
-          <div key={p.name} data-reveal data-delay={i * 0.1} className="built__cell">
+          <div key={p.name} data-cut className="built__cell">
             <TiltCard p={p} />
           </div>
         ))}
@@ -261,13 +261,13 @@ export default function Tribhuj() {
       <StandingStart />
       <Playbook />
       <Numbers />
-      <section className="tad">
+      <section className="tad" data-clip="Ad results">
         <AdCampaign />
       </section>
       <Events />
       <MediaWall />
       <Built />
-      <section className="statement">
+      <section className="statement" data-clip="The lesson">
         <span className="mono statement__kicker" data-reveal>
           What it taught me
         </span>

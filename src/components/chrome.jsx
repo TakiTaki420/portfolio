@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import { gsap, reduced, finePointer, lockScroll, useSite, scrollTo } from "../lib/motion.js";
 import { PROFILE } from "../content.js";
 import { Arrow, Magnetic, Split } from "./ui.jsx";
+import { sound } from "../lib/sound.js";
 
 export const WORLDS = {
   home: { label: "Home", title: "Taki", accent: "oklch(0.84 0.15 78)" },
@@ -24,7 +25,7 @@ export function Cursor() {
     const yd = gsap.quickTo(dot.current, "y", { duration: 0.08 });
     const xr = gsap.quickTo(ring.current, "x", { duration: 0.5, ease: "power3" });
     const yr = gsap.quickTo(ring.current, "y", { duration: 0.5, ease: "power3" });
-    const names = { play: "Play", view: "View", enter: "Enter", drag: "Scroll", soon: "Soon", open: "Open" };
+    const names = { play: "Play", view: "View", enter: "Enter", drag: "Scrub", soon: "Soon", open: "Open" };
     const move = (e) => {
       xd(e.clientX);
       yd(e.clientY);
@@ -69,11 +70,15 @@ export function Cursor() {
 }
 
 /* ============================================================
-   PRELOADER: counts to 100, then lifts like a curtain
+   PRELOADER: the portfolio "renders" like a video export,
+   then switches off like an old monitor
    ============================================================ */
+const FRAMES = 1440;
 export function Preloader({ onDone }) {
   const root = useRef(null);
   const num = useRef(null);
+  const frame = useRef(null);
+  const status = useRef(null);
   useEffect(() => {
     if (reduced) {
       onDone();
@@ -81,18 +86,40 @@ export function Preloader({ onDone }) {
     }
     lockScroll(true);
     const obj = { v: 0 };
+    const cells = root.current.querySelectorAll(".pre__cell");
     const tl = gsap.timeline({
       onComplete: () => {
         lockScroll(false);
         onDone();
       },
     });
-    tl.from(".pre__name .split__c", { yPercent: 120, duration: 1, ease: "expo.out", stagger: 0.03 }, 0)
-      .to(obj, { v: 100, duration: 1.6, ease: "power2.inOut", onUpdate: () => (num.current.textContent = Math.round(obj.v)) }, 0)
-      .to(".pre__bar i", { scaleX: 1, duration: 1.6, ease: "power2.inOut" }, 0)
-      .to(".pre__name .split__c", { yPercent: -120, duration: 0.6, ease: "expo.in", stagger: 0.015 }, 1.65)
-      .to(".pre__count, .pre__bar, .pre__meta", { opacity: 0, duration: 0.3 }, 1.65)
-      .to(root.current, { clipPath: "inset(0 0 100% 0)", duration: 1.1, ease: "expo.inOut" }, 1.95)
+    tl.from(".pre__name .split__c", { yPercent: 120, duration: 1, ease: "expo.out", stagger: 0.05 }, 0)
+      .from(".pre__top, .pre__file, .pre__foot, .pre__strip", { opacity: 0, y: 12, duration: 0.8, ease: "expo.out", stagger: 0.06 }, 0.1)
+      .to(
+        obj,
+        {
+          v: 100,
+          duration: 2,
+          ease: "power2.inOut",
+          onUpdate: () => {
+            const v = obj.v;
+            num.current.textContent = Math.round(v);
+            frame.current.textContent = String(Math.round((v / 100) * FRAMES)).padStart(4, "0");
+            const lit = Math.round((v / 100) * cells.length);
+            cells.forEach((c, i) => c.classList.toggle("is-on", i < lit));
+          },
+        },
+        0.2
+      )
+      .to(".pre__bar i", { scaleX: 1, duration: 2, ease: "power2.inOut" }, 0.2)
+      .add(() => {
+        status.current.textContent = "Export complete";
+        root.current.classList.add("is-done");
+      }, 2.25)
+      .to(".pre__flash", { opacity: 1, duration: 0.05 }, 2.55)
+      .to(".pre__flash", { opacity: 0, duration: 0.3 }, 2.62)
+      .to(root.current, { scaleY: 0.004, duration: 0.28, ease: "power4.in" }, 2.62)
+      .to(root.current, { scaleX: 0, opacity: 0, duration: 0.22, ease: "power3.in" }, 2.92)
       .set(root.current, { display: "none" });
     return () => tl.kill();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -100,45 +127,63 @@ export function Preloader({ onDone }) {
   if (reduced) return null;
   return (
     <div className="pre" ref={root} aria-hidden="true">
-      <div className="pre__meta mono">
-        <span>Portfolio</span>
-        <span>{PROFILE.location}</span>
-      </div>
-      <div className="pre__name">
-        {[..."TAKI"].map((c, i) => (
-          <span className="split__w" key={i}>
-            <span className="split__c">{c}</span>
-          </span>
-        ))}
-        <span className="split__w">
-          <span className="split__c pre__dot">.</span>
+      <div className="pre__top mono">
+        <span>
+          <i className="rec" /> Export
         </span>
+        <span>H.264 · 1080p · 24 fps</span>
       </div>
-      <div className="pre__foot">
+      <div className="pre__center">
+        <span className="pre__file mono">TAKI_PORTFOLIO_FINAL_v7.mp4</span>
+        <div className="pre__name">
+          {[..."TAKI"].map((c, i) => (
+            <span className="split__w" key={i}>
+              <span className="split__c">{c}</span>
+            </span>
+          ))}
+          <span className="split__w">
+            <span className="split__c pre__dot">.</span>
+          </span>
+        </div>
+        <div className="pre__strip">
+          {Array.from({ length: 24 }, (_, i) => (
+            <i className="pre__cell" key={i} />
+          ))}
+        </div>
+      </div>
+      <div className="pre__foot mono">
+        <span ref={status}>Rendering</span>
+        <span>
+          Frame <b ref={frame}>0000</b> / {FRAMES}
+        </span>
         <div className="pre__bar">
           <i />
         </div>
-        <span className="pre__count mono">
+        <span className="pre__count">
           <span ref={num}>0</span>%
         </span>
       </div>
+      <div className="pre__flash" />
     </div>
   );
 }
 
 /* ============================================================
-   PAGE TRANSITION: two-layer wipe with the destination's name
+   PAGE TRANSITION: whip-pan in, clapperboard snaps shut on a
+   flash frame, whip-pan out onto the next scene
    ============================================================ */
+const SCENES = { home: "01", reel: "02", tribhuj: "03" };
 export const Transition = forwardRef(function Transition(_, ref) {
   const root = useRef(null);
-  const a = useRef(null);
-  const b = useRef(null);
-  const [label, setLabel] = useState("");
+  const panel = useRef(null);
+  const take = useRef(0);
+  const [slate, setSlate] = useState({ title: "", scene: "01", take: "01" });
   useImperativeHandle(ref, () => ({
     run(world, swap) {
       return new Promise((resolve) => {
         const w = WORLDS[world];
-        setLabel(w.title);
+        take.current += 1;
+        setSlate({ title: w.title, scene: SCENES[world], take: String(take.current).padStart(2, "0") });
         root.current.style.setProperty("--t-accent", w.accent);
         if (reduced) {
           swap();
@@ -146,6 +191,7 @@ export const Transition = forwardRef(function Transition(_, ref) {
           return;
         }
         lockScroll(true);
+        sound.whoosh(0.5);
         const tl = gsap.timeline({
           onComplete: () => {
             lockScroll(false);
@@ -154,33 +200,54 @@ export const Transition = forwardRef(function Transition(_, ref) {
           },
         });
         tl.set(root.current, { visibility: "visible" })
-          .fromTo(a.current, { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.7, ease: "expo.inOut" }, 0)
-          .fromTo(b.current, { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.7, ease: "expo.inOut" }, 0.12)
-          .fromTo(
-            ".tr__label .split__c",
-            { yPercent: 120 },
-            { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: 0.03 },
-            0.5
-          )
-          .add(() => swap(), 0.85)
-          .to(".tr__label .split__c", { yPercent: -120, duration: 0.5, ease: "expo.in", stagger: 0.02 }, 1.25)
-          .to(b.current, { clipPath: "inset(0 0 100% 0)", duration: 0.8, ease: "expo.inOut" }, 1.55)
-          .to(a.current, { clipPath: "inset(0 0 100% 0)", duration: 0.8, ease: "expo.inOut" }, 1.65);
+          .fromTo(panel.current, { xPercent: 105, skewX: -14, filter: "blur(18px)" }, { xPercent: 0, skewX: 0, filter: "blur(0px)", duration: 0.55, ease: "expo.out" }, 0)
+          .fromTo(".slate", { y: 60, rotate: -4, opacity: 0 }, { y: 0, rotate: 0, opacity: 1, duration: 0.5, ease: "expo.out" }, 0.18)
+          .fromTo(".slate__stick--top", { rotate: -32 }, { rotate: 0, duration: 0.17, ease: "power4.in" }, 0.62)
+          .add(() => sound.clap(), 0.78)
+          .fromTo(".tr__flash", { opacity: 0.9 }, { opacity: 0, duration: 0.28, ease: "power2.out" }, 0.79)
+          .fromTo(".slate", { x: -6 }, { x: 0, duration: 0.3, ease: "elastic.out(1, 0.3)" }, 0.79)
+          .add(() => swap(), 0.95)
+          .add(() => sound.whoosh(0.45), 1.12)
+          .to(panel.current, { xPercent: -105, skewX: 14, filter: "blur(18px)", duration: 0.55, ease: "expo.in" }, 1.15);
       });
     },
   }));
   return (
     <div className="tr" ref={root} aria-hidden="true">
-      <div className="tr__a" ref={a} />
-      <div className="tr__b" ref={b}>
-        <div className="tr__label">
-          {[...label].map((c, i) => (
-            <span className="split__w" key={label + i}>
-              <span className="split__c">{c === " " ? " " : c}</span>
-            </span>
-          ))}
+      <div className="tr__panel" ref={panel}>
+        <div className="slate">
+          <div className="slate__sticks">
+            <div className="slate__stick slate__stick--top" />
+            <div className="slate__stick slate__stick--bottom" />
+          </div>
+          <div className="slate__body">
+            <div className="slate__row">
+              <span>Prod.</span>
+              <b>Taki</b>
+            </div>
+            <div className="slate__title">{slate.title}</div>
+            <div className="slate__grid">
+              <div>
+                <span>Scene</span>
+                <b>{slate.scene}</b>
+              </div>
+              <div>
+                <span>Take</span>
+                <b>{slate.take}</b>
+              </div>
+              <div>
+                <span>Roll</span>
+                <b>A{slate.scene}</b>
+              </div>
+            </div>
+            <div className="slate__row slate__row--foot">
+              <span>Dir. Abid Rad Taki</span>
+              <span>Dhaka</span>
+            </div>
+          </div>
         </div>
       </div>
+      <div className="tr__flash" />
     </div>
   );
 });
@@ -488,6 +555,7 @@ export function NextWorld({ to, kicker, line }) {
       href={`#${to === "home" ? "" : to}`}
       className={`next next--${to}`}
       data-cursor="enter"
+      data-clip="Next scene"
       onClick={(e) => {
         e.preventDefault();
         go(to);

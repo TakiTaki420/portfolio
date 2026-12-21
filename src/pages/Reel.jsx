@@ -43,7 +43,7 @@ function ReelHero() {
     return () => ctx.revert();
   }, [booted, introDelay]);
   return (
-    <section className="rhero" ref={ref}>
+    <section className="rhero" data-clip="The Reel" ref={ref}>
       <ShaderBg c1="oklch(0.62 0.23 27)" c2="oklch(0.28 0.1 350)" />
       <div className="scanlines" aria-hidden="true" />
       <div className="vf" aria-hidden="true">
@@ -168,7 +168,7 @@ function Drum({ onOpen }) {
   };
 
   return (
-    <section className="reel" ref={sec} aria-label="Video reel" onKeyDown={onKey}>
+    <section className="reel" data-clip="Selected videos" ref={sec} aria-label="Video reel" onKeyDown={onKey}>
       <div className="reel__top">
         <h2 className="h2">
           <Split text="Selected videos" />
@@ -306,7 +306,7 @@ function ThumbWall() {
   }, []);
   const srcOf = (t, i) => t.src || thumb(t.youtube) || thumb(VIDEOS[i]?.id);
   return (
-    <section className="twall" ref={ref}>
+    <section className="twall" data-clip="Thumbnails" ref={ref}>
       <div className="twall__copy">
         <span className="mono twall__kicker">Packaging</span>
         <h2 className="h2">Thumbnails I designed.</h2>
@@ -365,7 +365,7 @@ function Workflow() {
     return () => mm.revert();
   }, []);
   return (
-    <section className="nle" ref={ref}>
+    <section className="nle" data-clip="Workflow" ref={ref}>
       <div className="nle__copy">
         <span className="mono nle__kicker">How a video gets made</span>
         <div className="nle__steps">
@@ -377,7 +377,7 @@ function Workflow() {
           ))}
         </div>
       </div>
-      <div className="nle__editor" aria-hidden="true">
+      <div className="nle__editor" aria-hidden="true" data-cut>
         <div className="nle__ruler">
           {Array.from({ length: 25 }, (_, i) => (
             <span key={i} className="mono">
@@ -430,7 +430,7 @@ export default function Reel() {
       <Drum onOpen={setOpen} />
       <ThumbWall />
       <Workflow />
-      <section className="statement">
+      <section className="statement" data-clip="The lesson">
         <span className="mono statement__kicker" data-reveal>
           What it taught me
         </span>

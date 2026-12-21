@@ -106,19 +106,20 @@ function play(N, r) {
     512,
     360,
     (ctx, w, h) => {
+      // a thick rounded frame...
       rrect(ctx, 16, 16, w - 32, h - 32, 90);
       ctx.fill();
       ctx.globalCompositeOperation = "destination-out";
-      ctx.beginPath();
-      const cx = w / 2 + 14, cy = h / 2, s = 78;
-      ctx.moveTo(cx - s * 0.75, cy - s);
-      ctx.lineTo(cx + s, cy);
-      ctx.lineTo(cx - s * 0.75, cy + s);
-      ctx.closePath();
+      rrect(ctx, 52, 52, w - 104, h - 104, 60);
       ctx.fill();
-      // hollow the body a little so it reads as a lit outline with a glow
-      ctx.globalAlpha = 0.55;
-      rrect(ctx, 46, 46, w - 92, h - 92, 66);
+      // ...with a solid play triangle in the middle
+      ctx.globalCompositeOperation = "source-over";
+      ctx.beginPath();
+      const cx = w / 2 + 12, cy = h / 2, s = 70;
+      ctx.moveTo(cx - s * 0.72, cy - s);
+      ctx.lineTo(cx + s, cy);
+      ctx.lineTo(cx - s * 0.72, cy + s);
+      ctx.closePath();
       ctx.fill();
     },
     4.6,

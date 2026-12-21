@@ -172,6 +172,7 @@ export function ExtLink({ href, children, className = "", cursor = "view" }) {
 export function useReveal(scope, deps = []) {
   useLayoutEffect(() => {
     if (!scope.current || reduced) return;
+    const added = [];
     const ctx = gsap.context(() => {
       gsap.utils.toArray("[data-reveal]").forEach((el) => {
         gsap.from(el, {
@@ -193,6 +194,19 @@ export function useReveal(scope, deps = []) {
           scrollTrigger: { trigger: el, start: "top 88%", once: true },
         });
       });
+      // editing "cut": a red playhead line wipes the element onto the screen
+      gsap.utils.toArray("[data-cut]").forEach((el) => {
+        const line = document.createElement("span");
+        line.className = "cutline";
+        el.appendChild(line);
+        added.push(line);
+        gsap
+          .timeline({ scrollTrigger: { trigger: el, start: "top 90%", once: true } })
+          .fromTo(el, { clipPath: "inset(-10% 100% -10% 0)" }, { clipPath: "inset(-10% 0% -10% 0)", duration: 1.15, ease: "expo.inOut" }, 0)
+          .fromTo(line, { left: "0%", opacity: 1 }, { left: "100%", duration: 1.15, ease: "expo.inOut" }, 0)
+          .to(line, { opacity: 0, duration: 0.25 }, 1.05)
+          .set(el, { clearProps: "clipPath" });
+      });
       gsap.utils.toArray("[data-line]").forEach((el) => {
         gsap.from(el, {
           scaleX: 0,
@@ -203,7 +217,10 @@ export function useReveal(scope, deps = []) {
         });
       });
     }, scope);
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+      added.forEach((n) => n.remove());
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }
