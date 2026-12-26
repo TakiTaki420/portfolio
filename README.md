@@ -1,18 +1,18 @@
-# Taki: a rickshaw ride
+# The Taki Admission Test
 
-A 3D street in Dhaka that tells Taki's story. You ride a painted rickshaw from stop to stop by
-scrolling, swiping, or with the arrow keys. React + Vite + Three.js. Everything except the video
-thumbnails is drawn in code.
+Taki's portfolio, as an exam. Visitors answer nine questions about Taki on an answer sheet; the
+bubbles across the page shade themselves in to draw each answer, and the paper is marked in red pen.
+React + Vite, drawn on canvas. No other libraries.
 
 Deploys to GitHub Pages on every push to `main` (Settings → Pages → Source: "GitHub Actions").
 
 - `src/content.js`: facts, links and videos. Empty links show "link coming".
-- `src/stops.js`: what the card says at each stop.
-- `src/world/paint.js`: the painted art (rickshaw plate, hood, signs, buildings).
-- `src/world/build.js`: the street and the rickshaw, and where each stop is.
-- `src/world/ride.js`: the camera, the light and the time of day.
-- `src/Plain.jsx`: the text-only version, also shown when 3D isn't available.
-- Video thumbnails are in `src/yt/<video id>.jpg`.
+- `src/paper.js`: the questions, options, red-pen notes and what the bubbles draw.
+- `src/field.js`: the sheet of bubbles.
+- `src/App.jsx`: the pages, marking, score and page flip.
+- `src/Plain.jsx`: all the answers as plain text.
+- Video thumbnails are in `src/yt/<video id>.jpg`, with a 240px copy in `src/yt/small/` for the
+  bubbles to draw. `src/yt/small/face.jpg` is the portrait.
 
 Run locally:
 

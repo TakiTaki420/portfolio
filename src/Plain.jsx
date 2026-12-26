@@ -37,7 +37,7 @@ export default function Plain({ onClose }) {
         <h2>Contact</h2>
         <ul>{links.map(([n, h]) => <li key={n}><a href={h} target="_blank" rel="noreferrer">{n}</a></li>)}</ul>
       </article>
-      {onClose && <button className="plain__x" onClick={onClose}>Back to the street</button>}
+      {onClose && <button className="plain__x" onClick={onClose}>Back to the test</button>}
     </div>
   );
 }
