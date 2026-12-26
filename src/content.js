@@ -1,10 +1,9 @@
 /* ============================================================
    SITE CONTENT
    Everything you will want to edit lives in this file.
-   - Empty strings ("") are placeholders: links render as
-     "soon", images render as designed placeholder posters.
-   - Put images in /public/images and reference them as
-     "images/file.jpg".
+   - Empty links ("") show as "link coming".
+   - Each video needs its thumbnail at
+     public/images/yt/<video id>.jpg
    - Do not add numbers here you can't back up.
    ============================================================ */
 
@@ -29,12 +28,6 @@ export const AS_OF = {
 };
 
 /* ---------------- HOME ---------------- */
-
-export const HERO_STATS = [
-  { value: 300, suffix: "+", label: "Students mentored", note: "Through Tribhuj" },
-  { value: 16, suffix: "M+", label: "YouTube video views", note: `as of ${AS_OF.youtube}` },
-  { value: 8, prefix: "#", label: "IBA BBA admission rank", note: "University of Dhaka" },
-];
 
 export const CHAPTERS = [
   {
@@ -139,41 +132,6 @@ export const PROJECTS = [
   },
 ];
 
-/* The three forms the particles take on the home page */
-export const FORMS = [
-  {
-    label: "Creator",
-    value: "16M+",
-    unit: "views on YouTube",
-    line: "Videos I script, edit and package myself, from Brawl Stars to documenting the businesses I build.",
-    cta: "Enter the Reel",
-    to: "reel",
-    tone: "red",
-  },
-  {
-    label: "Educator",
-    value: "300+",
-    unit: "aspirants mentored",
-    line: "Tribhuj: built from zero against seniors who already had students, with events, ads and a funnel I made myself.",
-    cta: "Explore Tribhuj",
-    to: "tribhuj",
-    tone: "emerald",
-  },
-  {
-    label: "Builder",
-    value: "6",
-    unit: "apps and websites",
-    line: "Software I design and build with AI tools, for students and for myself.",
-    cta: "See the projects",
-    to: "home",
-    section: "projects",
-    tone: "blue",
-  },
-];
-
-export const STATEMENT =
-  "I make videos, teach students, run campaigns and build products. Different outputs, one habit: make something, put it out, learn from what happens, then do it better.";
-
 export const NOW = [
   "Working on multiple businesses at once.",
   "Documenting all of it on my YouTube channel.",
@@ -189,13 +147,6 @@ export const ABOUT = [
 
 /* ---------------- YOUTUBE ---------------- */
 
-export const YT_STATS = [
-  { value: 51, suffix: "K", label: "subscribers" },
-  { value: 16, suffix: "M+", label: "total views" },
-  { value: 2.5, decimals: 1, prefix: "~", suffix: "mo", label: "to monetisation" },
-  { value: 5, prefix: "~", suffix: "yrs", label: "on the channel" },
-];
-
 /* Your best videos. id = the part after "watch?v=" in the YouTube URL.
    With an id, the real thumbnail shows and clicking plays the video. */
 export const VIDEOS = [
@@ -207,10 +158,6 @@ export const VIDEOS = [
   { id: "PEN8eVKNWDw", title: "Brawl Stars WEIRDEST Maps..." },
   { id: "zaMFCgDPDZ0", title: "This Video Literally Took 10 HOURS To Edit" },
 ];
-
-/* YouTube thumbnails you designed. src = "images/thumbs/1.jpg", or leave "" and
-   add a youtube ID to use that video's own thumbnail. */
-export const THUMBNAILS = VIDEOS.map((v) => ({ src: "", youtube: v.id, title: v.title }));
 
 export const YT_WORKFLOW = [
   { track: "IDEA", title: "Find the angle", body: "Pick a concept the audience already cares about, then find the version of it nobody has made yet." },
@@ -292,21 +239,6 @@ export const FUNNEL = [
   },
 ];
 
-/* Tribhuj videos and design work.
-   type: "video" | "design". For videos use youtube (video ID) or src (e.g. "videos/promo.mp4").
-   For designs use src (e.g. "images/tribhuj/post-1.jpg"). ratio is the shape of the tile. */
-export const TRIBHUJ_MEDIA = [
-  { type: "video", title: "Promo video", youtube: "", src: "", ratio: "16 / 9" },
-  { type: "design", title: "Masterclass poster", src: "", ratio: "4 / 5" },
-  { type: "design", title: "Social post", src: "", ratio: "1 / 1" },
-  { type: "design", title: "Ad creative", src: "", ratio: "4 / 5" },
-  { type: "video", title: "Class video", youtube: "", src: "", ratio: "9 / 16" },
-  { type: "design", title: "Batch announcement", src: "", ratio: "1 / 1" },
-  { type: "video", title: "Masterclass ad", youtube: "", src: "", ratio: "16 / 9" },
-  { type: "design", title: "Vocab post", src: "", ratio: "4 / 5" },
-  { type: "design", title: "Result post", src: "", ratio: "1 / 1" },
-];
-
 /* Meta ad campaign for the IBA masterclasses (amounts in Bangladeshi taka). */
 export const AD_CAMPAIGN = {
   kicker: "Ad campaign · Meta Ads",
@@ -318,8 +250,6 @@ export const AD_CAMPAIGN = {
   revenue: 75,
   unit: "K",
 };
-
-export const TRIBHUJ_BUILT = ["Tribhuj website", "Tribhuj Vocab", "Writing Simulator"];
 
 export const TRIBHUJ_LESSON =
   "Running a small education business is three jobs at once: teaching, operations and marketing. The teaching only matters if the other two get students into the room.";

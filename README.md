@@ -1,13 +1,16 @@
-# Abid Rad Taki, portfolio
+# Taki: my life in thumbnails
 
-React + Vite + GSAP + Lenis. Three pages (Home, The Reel, Tribhuj) with animated page transitions.
+An endless wall of thumbnails. Seven of them are short films about Taki (drawn in code, played and
+scrubbed like a video); seven are real YouTube videos. React + Vite + GSAP.
+
 Deploys to GitHub Pages on every push to `main` (Settings → Pages → Source: "GitHub Actions").
 
-**All text, links, numbers and image paths live in `src/content.js`.**
-- Empty strings are placeholders: links show "soon", images show a generated poster.
-- Photos go in `public/images/` and are referenced as `images/your-file.jpg`.
-- YouTube videos: put each video ID (the part after `watch?v=`) in `VIDEOS`. The real thumbnail
-  appears on the reel and clicking the front clip plays it.
+- `src/content.js`: facts, links and videos. Empty links show "link coming".
+- `src/thumbs.jsx`: the thumbnail art and the titles on the wall.
+- `src/films.jsx`: the films, as a list of scenes with their length in seconds.
+- `src/dots.js`: the canvas drawing for the Tribhuj and IBA films.
+- `src/Wall.jsx`, `src/Player.jsx`, `src/Plain.jsx`: the wall, the player, and the text-only version.
+- Video thumbnails are in `public/images/yt/<video id>.jpg`.
 
 Run locally:
 
