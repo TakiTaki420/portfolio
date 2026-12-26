@@ -2,8 +2,8 @@
    SITE CONTENT
    Everything you will want to edit lives in this file.
    - Empty links ("") show as "link coming".
-   - Each video needs its thumbnail in src/yt, and a small copy in src/yt/small,
-     both named <video id>.jpg
+   - Each video needs its thumbnail at
+     src/yt/<video id>.jpg
    - Do not add numbers here you can't back up.
    ============================================================ */
 
