@@ -138,6 +138,7 @@ export const Player = forwardRef(function Player({ id, from, still, onClose, onG
   const jump = (i) => {
     const st = starts.current;
     seek(still && i < film.scenes.length ? st[i + 1] - 0.05 : st[i] + (still ? 0.3 : 0.001));
+    if (!still) setPlay(true); // a chapter always plays from its start
   };
   const chapRef = useRef(0);
   chapRef.current = chap;
@@ -240,7 +241,7 @@ export const Player = forwardRef(function Player({ id, from, still, onClose, onG
             </button>
             <div className="bar__segs">
               {names.map((n, i) => (
-                <button key={i} style={{ flexGrow: film.scenes[i]?.[1] ?? 1.5 }} onClick={() => (setPlay(false), jump(i))} aria-label={`Go to ${n}`} title={n}>
+                <button key={i} style={{ flexGrow: film.scenes[i]?.[1] ?? 1.5 }} onClick={() => jump(i)} aria-label={`Go to ${n}`} title={n}>
                   <i ref={(el) => (fills.current[i] = el)} />
                 </button>
               ))}
