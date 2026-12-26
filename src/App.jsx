@@ -1,115 +1,174 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { gsap } from "gsap";
-import { Wall } from "./Wall.jsx";
-import { Player, zoom, BAR } from "./Player.jsx";
+import { Ride, LAST } from "./world/ride.js";
+import { thumb } from "./world/build.js";
+import { STOPS } from "./stops.js";
+import { VIDEOS } from "./content.js";
+import { bell } from "./bell.js";
 import Plain from "./Plain.jsx";
-import { itemById, Thumb } from "./thumbs.jsx";
-import { FontsReady } from "./ui.jsx";
 
-const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const OLD = { reel: "youtube", projects: "apps" }; // links from the previous site
-const parse = () => {
-  let h = window.location.hash.slice(1);
-  h = OLD[h] || h;
-  return h === "text" || itemById(h) ? h : null;
-};
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function App() {
-  const [ready, setReady] = useState(false);
-  const [view, setView] = useState(parse); // null = the wall
-  const [intro, setIntro] = useState(!still && !parse());
-  const [focus, setFocus] = useState(null);
-  const [moving, setMoving] = useState(false);
-  const wall = useRef(null), player = useRef(null), cover = useRef(null), from = useRef(null);
-  const cur = useRef(view);
-  cur.current = view;
+  const cv = useRef(null), ride = useRef(null);
+  const [state, setState] = useState("loading"); // loading | ready | failed
+  const [stop, setStop] = useState(0);
+  const [item, setItem] = useState(-1);
+  const [video, setVideo] = useState(null);
+  const [text, setText] = useState(location.hash === "#text");
+  const [hover, setHover] = useState(false);
+  const busy = video != null || text;
 
   useEffect(() => {
-    const t = new Promise((r) => setTimeout(r, 3000));
-    const f = Promise.all(["900 40px Archivo", "500 16px Archivo", "400 40px 'Nanum Pen Script'"].map((x) => document.fonts.load(x)));
-    Promise.race([f, t]).catch(() => {}).then(() => setReady(true));
-  }, []);
-
-  /* opening shot: one thumbnail fills the screen, then pulls back into the wall */
-  useEffect(() => {
-    if (!ready || !intro) return;
-    wall.current.center("taki", true);
-    const el = cover.current;
-    const f = { left: 0, top: 0, width: innerWidth, height: innerHeight - BAR };
-    gsap.fromTo(".intro .ch", { yPercent: 120 }, { yPercent: 0, duration: 0.7, stagger: 0.05, ease: "expo.out" });
-    const tw = zoom(el, f, wall.current.rect("taki"), { delay: 1.5, duration: 1.3, onComplete: () => setIntro(false) });
-    const skip = () => tw.time() < 1.5 && tw.time(1.5);
-    window.addEventListener("pointerdown", skip);
-    window.addEventListener("wheel", skip);
+    let dead = false;
+    const need = [["400 60px Shrikhand", "Taki"], ["800 60px 'Baloo Da 2'", "Tribhuj ত্রিভুজ ৳"], ["600 60px 'Baloo Da 2'", "ab"], ["500 17px 'Hind Siliguri'", "ab"], ["700 17px 'Hind Siliguri'", "ab"]];
+    Promise.race([Promise.all(need.map(([f, t]) => document.fonts.load(f, t))), new Promise((r) => setTimeout(r, 4000))])
+      .catch(() => {})
+      .then(() => {
+        if (dead) return;
+        try {
+          ride.current = new Ride(cv.current, {
+            still,
+            onStop: (i) => (setStop(i), setItem(-1)),
+            onHover: (p) => setHover(!!p),
+          });
+          if (import.meta.env.DEV || location.hostname === "localhost") window.ride = ride.current;
+          setState("ready");
+        } catch (e) {
+          console.error(e);
+          setState("failed");
+          setText(true);
+        }
+      });
     return () => {
-      window.removeEventListener("pointerdown", skip);
-      window.removeEventListener("wheel", skip);
-      tw.kill();
+      dead = true;
+      ride.current?.destroy();
     };
-  }, [ready, intro]);
-
-  const setHash = (h) => {
-    if (window.location.hash.slice(1) !== h) window.location.hash = h;
-  };
-  const show = useCallback((id, rect) => {
-    from.current = rect || null;
-    setView(id);
-    setHash(id);
   }, []);
-  const close = useCallback(() => {
-    const id = cur.current;
-    if (!id) return;
-    if (id === "text" || !player.current) {
-      setView(null);
-      return setHash("wall");
-    }
-    wall.current.center(id, true);
-    setMoving(true);
-    player.current.leave(wall.current.rect(id), () => {
-      setView(null);
-      setMoving(false);
-      setHash("wall");
-    });
-  }, []);
-
   useEffect(() => {
-    const on = () => {
-      const id = parse();
-      if (id === cur.current) return;
-      id ? show(id) : close();
+    if (ride.current) ride.current.paused = busy;
+  }, [busy, state]);
+
+  const act = useCallback((p) => {
+    if (!p) return;
+    if (p.bell) return bell();
+    if (p.video != null) return setVideo(p.video);
+    if (p.item != null) setItem(p.item);
+  }, []);
+
+  /* scroll, swipe and keys drive the rickshaw */
+  useEffect(() => {
+    if (busy || state !== "ready") return;
+    const r = ride.current, el = cv.current;
+    const wheel = (e) => {
+      e.preventDefault();
+      const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      r.move(Math.max(-0.3, Math.min(0.3, d * (e.deltaMode ? 0.05 : 0.0016))));
     };
-    const key = (e) => e.key === "Escape" && close();
-    window.addEventListener("hashchange", on);
+    let g = null;
+    const down = (e) => (g = { x: e.clientX, y: e.clientY, ly: e.clientY, moved: false });
+    const move = (e) => {
+      r.point(e.clientX, e.clientY, e.pointerType === "mouse" && !g);
+      if (!g) return;
+      if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > 8) g.moved = true;
+      if (g.moved) r.move((g.ly - e.clientY) * 0.0042);
+      g.ly = e.clientY;
+    };
+    const up = (e) => {
+      if (g && !g.moved) act(r.hit(e.clientX, e.clientY));
+      g = null;
+    };
+    const key = (e) => {
+      if (e.target.closest?.("a,button") && (e.key === " " || e.key === "Enter")) return;
+      if (["ArrowDown", "ArrowRight", " ", "PageDown"].includes(e.key)) r.go(Math.round(r.t) + 1);
+      else if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) r.go(Math.round(r.t) - 1);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("wheel", wheel, { passive: false });
+    el.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", () => (g = null));
     window.addEventListener("keydown", key);
     return () => {
-      window.removeEventListener("hashchange", on);
+      window.removeEventListener("wheel", wheel);
+      el.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
       window.removeEventListener("keydown", key);
     };
-  }, [show, close]);
+  }, [busy, state, act]);
+  useEffect(() => {
+    const k = (e) => e.key === "Escape" && (setVideo(null), state === "ready" && setText(false));
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [state]);
 
-  if (!ready) return <div className="boot" />;
-  const isItem = view && view !== "text";
+  const c = STOPS[stop], it = c.items?.[item];
   return (
-    <FontsReady.Provider value={ready}>
-      <main className="home" inert={isItem ? "" : undefined}>
-        <h1 className="sr">Abid Rad Taki: my life in thumbnails</h1>
-        <Wall ref={wall} paused={!!view || intro || moving} still={still} onOpen={show} onFocusItem={setFocus} />
-        <div className="bar">
-          <span className="bar__me">Taki</span>
-          <span className="bar__title" key={focus?.id}>{view === "text" ? "Everything, as text" : focus?.title}</span>
-          <span className="bar__hint">Drag around. Click what you'd click.</span>
-          <button className="bar__btn" onClick={() => (view === "text" ? close() : show("text"))}>
-            {view === "text" ? "Back to the wall" : "Read it instead"}
-          </button>
-        </div>
-      </main>
-      {view === "text" && <Plain onClose={close} />}
-      {intro && (
-        <div className="intro box" ref={cover} aria-hidden="true">
-          <Thumb item={itemById("taki")} />
-        </div>
+    <>
+      <canvas ref={cv} className={`world ${hover ? "is-hover" : ""}`} aria-hidden="true" />
+      {state === "loading" && <div className="load"><span>Taki</span></div>}
+      {state === "ready" && !text && (
+        <main>
+          <h1 className="sr">Abid Rad Taki</h1>
+          <section className="card" key={stop} aria-live="polite">
+            <h2>{it ? it.title || it.label : c.title}</h2>
+            <p>{it ? it.body : c.body} {it?.href && <a href={it.href} target="_blank" rel="noreferrer">Open it</a>}</p>
+            {c.items && (
+              <div className="card__row">
+                {c.items.map((x, i) => <button key={x.label} aria-pressed={i === item} onClick={() => setItem(i === item ? -1 : i)}>{x.label}</button>)}
+              </div>
+            )}
+            {c.videos && (
+              <div className="card__vids">
+                {c.videos.map((v, i) => <button key={v.id} onClick={() => setVideo(i)} aria-label={`Watch ${v.title}`}><img src={thumb(v.id)} alt="" /></button>)}
+              </div>
+            )}
+            {c.links && (
+              <ul className="card__links">
+                {c.links.map(([n, h]) => <li key={n}>{h ? <a href={h} target="_blank" rel="noreferrer">{n}</a> : <span>{n} <small>link coming</small></span>}</li>)}
+              </ul>
+            )}
+            {stop === 0 && <button className="go" onClick={() => (bell(), ride.current.go(1))}>Get on</button>}
+          </section>
+          <nav className="route" aria-label="Stops">
+            <ol>
+              {STOPS.map((s, i) => (
+                <li key={s.name} className={i === stop ? "is-on" : i < stop ? "is-past" : ""}>
+                  <button onClick={() => ride.current.go(i)} aria-current={i === stop ? "step" : undefined}><i /><span>{s.name}</span></button>
+                </li>
+              ))}
+            </ol>
+            <button className="route__btn" onClick={() => (stop < LAST ? ride.current.go(stop + 1) : ride.current.go(0))}>{stop < LAST ? "Next stop" : "Ride again"}</button>
+          </nav>
+          <div className="top">
+            <button onClick={bell}>Ring the bell</button>
+            <button onClick={() => setText(true)}>Read it instead</button>
+          </div>
+        </main>
       )}
-      {isItem && <Player key={view} ref={player} id={view} from={from.current} still={still} onClose={close} onGo={(n) => show(n)} />}
-    </FontsReady.Provider>
+      {text && <Plain onClose={state === "ready" ? () => setText(false) : null} />}
+      {video != null && <Video v={VIDEOS[video]} onClose={() => setVideo(null)} />}
+    </>
+  );
+}
+
+function Video({ v, onClose }) {
+  const b = useRef(null);
+  useEffect(() => b.current.focus(), []);
+  return (
+    <div className="vid" role="dialog" aria-modal="true" aria-label={v.title} onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="vid__box">
+        {/* VITE_PREVIEW is only set for the private preview, where YouTube can't be embedded */}
+        {import.meta.env.VITE_PREVIEW ? (
+          <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer"><img src={thumb(v.id)} alt="" /><span>Watch on YouTube</span></a>
+        ) : (
+          <iframe src={`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1`} title={v.title} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+        )}
+      </div>
+      <p>{v.title}</p>
+      <button ref={b} onClick={onClose}>Back to the street</button>
+    </div>
   );
 }

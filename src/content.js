@@ -3,7 +3,7 @@
    Everything you will want to edit lives in this file.
    - Empty links ("") show as "link coming".
    - Each video needs its thumbnail at
-     public/images/yt/<video id>.jpg
+     src/yt/<video id>.jpg
    - Do not add numbers here you can't back up.
    ============================================================ */
 

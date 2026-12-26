@@ -1,12 +1,11 @@
 import { ABOUT, NOW, AS_OF, CHAPTERS, VIDEOS, YT_WORKFLOW, YT_LESSON, TRIBHUJ, EVENTS, COMPETITION, FUNNEL, AD_CAMPAIGN, TRIBHUJ_LESSON, PROJECTS, LINKS, PROFILE } from "./content.js";
-import { BAR } from "./Player.jsx";
 
 /* Everything on the site as text, for people in a hurry */
 export default function Plain({ onClose }) {
   const a = AD_CAMPAIGN;
   const links = [["Email", LINKS.email && `mailto:${LINKS.email}`], ["YouTube", LINKS.youtube], ["Instagram", LINKS.instagram], ["LinkedIn", LINKS.linkedin], ["Tribhuj on Instagram", TRIBHUJ.instagram]].filter((l) => l[1]);
   return (
-    <div className="plain" style={{ bottom: BAR }}>
+    <div className="plain">
       <article>
         <h1>{PROFILE.name}</h1>
         <p className="lead">{PROFILE.role}. {PROFILE.location}.</p>
@@ -38,7 +37,7 @@ export default function Plain({ onClose }) {
         <h2>Contact</h2>
         <ul>{links.map(([n, h]) => <li key={n}><a href={h} target="_blank" rel="noreferrer">{n}</a></li>)}</ul>
       </article>
-      <button className="sr" onClick={onClose}>Back to the wall</button>
+      {onClose && <button className="plain__x" onClick={onClose}>Back to the street</button>}
     </div>
   );
 }
